@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
+
+interface OtpVerifierProps {
+  mobile: string;
+  purpose: "PARENT_LEAD" | "TUTOR_REG";
+  otpCode: string;
+  onOtpCodeChange: (val: string) => void;
+  verified: boolean;
+  onVerifiedChange: (ok: boolean) => void;
+}
+
+export function OtpVerifier({
+  mobile,
+  purpose,
+  otpCode,
+  onOtpCodeChange,
+  verified,
+  onVerifiedChange,
+}: OtpVerifierProps) {
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [sentOnce, setSentOnce] = useState(false);
+  const [devCode, setDevCode] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  // Reset verification if mobile number changes
+  useEffect(() => {
+    if (verified) {
+      onVerifiedChange(false);
+    }
+    setSentOnce(false);
+    setDevCode(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobile]);
+
+  async function handleSendOtp() {
+    setError(null);
+    setSending(true);
+    try {
+      const res = await fetch("/api/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile, purpose }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not send OTP");
+      } else {
+        setSentOnce(true);
+        setCooldown(30);
+        setDevCode(data.devPreviewCode || null);
+      }
+    } catch {
+      setError("Network error while sending OTP");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleVerifyOtp() {
+    setError(null);
+    setVerifying(true);
+    try {
+      const res = await fetch("/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mobile, purpose, code: otpCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Invalid OTP");
+        onVerifiedChange(false);
+      } else {
+        onVerifiedChange(true);
+      }
+    } catch {
+      setError("Network error while verifying OTP");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#3B43DC]" />
+          <span className="text-xs font-extrabold text-[#171B36]">
+            Mobile OTP Verification *
+          </span>
+        </div>
+
+        {verified ? (
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            Verified
+          </span>
+        ) : (
+          <button
+            type="button"
+            disabled={sending || cooldown > 0 || mobile.replace(/\D/g, "").length < 10}
+            onClick={handleSendOtp}
+            className="rounded-lg bg-[#3B43DC] hover:bg-[#282FA8] disabled:opacity-50 text-white px-3.5 py-1.5 text-xs font-bold transition"
+          >
+            {sending
+              ? "Sending..."
+              : cooldown > 0
+              ? `Resend in ${cooldown}s`
+              : sentOnce
+              ? "Resend OTP"
+              : "Send OTP"}
+          </button>
+        )}
+      </div>
+
+      {devCode && !verified && (
+        <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+          <strong>Dev OTP Preview:</strong>{" "}
+          <button
+            type="button"
+            onClick={() => onOtpCodeChange(devCode)}
+            className="font-mono font-extrabold underline ml-1"
+          >
+            {devCode}
+          </button>{" "}
+          (click to auto-fill)
+        </div>
+      )}
+
+      {!verified && sentOnce && (
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            value={otpCode}
+            onChange={(e) => onOtpCodeChange(e.target.value.replace(/\D/g, ""))}
+            placeholder="Enter 6-digit OTP"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-[#3B43DC]"
+          />
+          <button
+            type="button"
+            disabled={verifying || otpCode.length !== 6}
+            onClick={handleVerifyOtp}
+            className="rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] disabled:opacity-50 text-white px-4 py-2 text-xs font-bold transition"
+          >
+            {verifying ? "Checking..." : "Verify"}
+          </button>
+        </div>
+      )}
+
+      {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+    </div>
+  );
+}

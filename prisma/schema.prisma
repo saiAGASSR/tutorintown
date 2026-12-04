@@ -1,0 +1,434 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  LEAD_COUNSELOR
+  VERIFICATION_OFFICER
+  CONTENT_EDITOR
+}
+
+enum ContactMethod {
+  WHATSAPP
+  CALL
+  EMAIL
+}
+
+enum TeachingMode {
+  STUDENT_HOME
+  TUTOR_HOME
+  ONLINE
+  HYBRID
+}
+
+enum FeeUnit {
+  MONTHLY
+  HOURLY
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  VERIFIED
+  TUTORS_SHORTLISTED
+  PARENT_REVIEWING
+  TUTOR_CONFIRMED
+  CLASSES_STARTED
+  COMPLETED
+  LOST
+}
+
+enum TutorStatus {
+  APPLIED
+  UNDER_REVIEW
+  VERIFICATION_PENDING
+  APPROVED
+  ACTIVE
+  INACTIVE
+  REJECTED
+}
+
+enum DocumentType {
+  PROFILE_PHOTO
+  GOVT_ID
+  QUALIFICATION_CERT
+  EXPERIENCE_PROOF
+}
+
+enum DocReviewStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum MatchStatus {
+  SHORTLISTED
+  CONTACTED
+  TUTOR_ACCEPTED
+  TUTOR_DECLINED
+  SHARED_WITH_PARENT
+  SELECTED
+}
+
+enum CommissionType {
+  PERCENTAGE_FIRST_MONTH
+  FLAT_FEE
+  NONE
+}
+
+enum PlacementStatus {
+  ACTIVE
+  COMPLETED
+  REPLACEMENT_REQUESTED
+  CANCELLED
+}
+
+enum EntityType {
+  LEAD
+  TUTOR
+  PLACEMENT
+}
+
+enum CommChannel {
+  CALL
+  WHATSAPP
+  EMAIL
+  SYSTEM
+}
+
+enum CommDirection {
+  OUTBOUND
+  INBOUND
+  INTERNAL
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+enum OtpPurpose {
+  PARENT_LEAD
+  TUTOR_REG
+}
+
+model User {
+  id               String                 @id @default(cuid())
+  name             String
+  email            String                 @unique
+  passwordHash     String
+  role             UserRole               @default(LEAD_COUNSELOR)
+  isActive         Boolean                @default(true)
+  twoFactorEnabled Boolean                @default(false)
+  lastLoginAt      DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  assignedLeads      TuitionRequirement[] @relation("AssignedLeads")
+  reviewedDocuments  VerificationDocument[]
+  shortlistedMatches Match[]
+  loggedComms        CommunicationLog[]
+  auditLogs          AuditLog[]
+}
+
+model ServiceArea {
+  id             String   @id @default(cuid())
+  city           String
+  citySlug       String
+  zone           String
+  locality       String
+  slug           String
+  pincodes       String[]
+  isActive       Boolean  @default(true)
+  seoTitle       String?
+  seoDescription String?
+  highlights     String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([citySlug, slug])
+  @@index([citySlug, isActive])
+}
+
+model ParentProfile {
+  id               String               @id @default(cuid())
+  name             String
+  mobile           String               @unique
+  whatsapp         String
+  email            String?
+  preferredContact ContactMethod        @default(WHATSAPP)
+  marketingConsent Boolean              @default(false)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  requirements TuitionRequirement[]
+}
+
+model TuitionRequirement {
+  id                  String       @id @default(cuid())
+  referenceCode       String       @unique
+  parentId            String
+  parent              ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  studentName         String?
+  studentAge          Int?
+  studentGender       String?
+  schoolName          String?
+
+  classGrade          String
+  board               String
+  subjects            String[]
+  currentLevel        String?
+  topicsNotes         String?
+  examTarget          String?
+
+  teachingMode        TeachingMode
+  city                String       @default("Hyderabad")
+  locality            String
+  pincode             String?
+  approxLandmark      String?
+
+  startDate           String?
+  preferredDays       String[]
+  timeSlots           String[]
+  sessionsPerWeek     Int          @default(5)
+  sessionDurationMins Int          @default(60)
+
+  feeRangeMin         Int?
+  feeRangeMax         Int?
+  feeUnit             FeeUnit      @default(MONTHLY)
+  tutorGenderPref     String?
+  languagePref        String?
+  additionalNotes     String?
+  privacyConsent      Boolean      @default(true)
+  otpVerifiedAt       DateTime?
+
+  status              LeadStatus   @default(NEW)
+  lostReason          String?
+  slaDueAt            DateTime
+  nextFollowUpAt      DateTime?
+  assignedStaffId     String?
+  assignedStaff       User?        @relation("AssignedLeads", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+
+  utmSource           String?
+  utmMedium           String?
+  utmCampaign         String?
+  referrerUrl         String?
+  landingPage         String?
+
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  matches             Match[]
+  placements          Placement[]
+
+  @@index([status, createdAt])
+  @@index([city, locality])
+  @@index([slaDueAt])
+}
+
+model TutorProfile {
+  id                   String                 @id @default(cuid())
+  referenceCode        String                 @unique
+  resumeToken          String                 @unique
+  fullName             String
+  mobile               String                 @unique
+  whatsapp             String
+  email                String
+  gender               String
+  dateOfBirth          String?
+
+  city                 String                 @default("Hyderabad")
+  locality             String
+  pincode              String?
+  reachableLocalities  String[]
+  maxTravelKm          Int                    @default(5)
+  teachingModes        TeachingMode[]
+
+  highestQualification String
+  collegeUniversity    String?
+  graduationYear       Int?
+  certifications       String[]
+  currentOccupation    String?
+
+  subjects             String[]
+  grades               String[]
+  boards               String[]
+  competitiveExams     String[]
+  languages            String[]
+  specializations      String?
+
+  totalExpYears        Float                  @default(0)
+  homeTuitionExpYears  Float                  @default(0)
+  onlineExpYears       Float                  @default(0)
+  previousInstitutions String?
+
+  availableDays        String[]
+  availableTimeSlots   String[]
+  startAvailability    String                 @default("Immediate")
+
+  expectedFeeMin       Int?
+  expectedFeeMax       Int?
+  feeUnit              FeeUnit                @default(HOURLY)
+  internalMinFee       Int?
+
+  shortBio             String?
+  methodology          String?
+  preferredStudentType String?
+  consentAccepted      Boolean                @default(true)
+  otpVerifiedAt        DateTime?
+
+  status               TutorStatus            @default(VERIFICATION_PENDING)
+  verificationNotes    String?
+  rating               Float                  @default(4.5)
+
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  documents            VerificationDocument[]
+  matches              Match[]
+  placements           Placement[]
+
+  @@index([status, city])
+  @@index([locality])
+}
+
+model VerificationDocument {
+  id           String          @id @default(cuid())
+  tutorId      String
+  tutor        TutorProfile    @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  docType      DocumentType
+  storageKey   String
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  reviewStatus DocReviewStatus @default(PENDING)
+  reviewNote   String?
+  reviewedById String?
+  reviewedBy   User?           @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([tutorId, docType])
+}
+
+model Match {
+  id                String             @id @default(cuid())
+  requirementId     String
+  requirement       TuitionRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  tutorId           String
+  tutor             TutorProfile       @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  score             Int
+  scoreBreakdown    Json
+  status            MatchStatus        @default(SHORTLISTED)
+  tutorResponseNote String?
+  shortlistedById   String?
+  shortlistedBy     User?              @relation(fields: [shortlistedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([requirementId, tutorId])
+  @@index([requirementId, score])
+}
+
+model Placement {
+  id                String             @id @default(cuid())
+  requirementId     String
+  requirement       TuitionRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  tutorId           String
+  tutor             TutorProfile       @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  agreedMonthlyFee  Int
+  commissionType    CommissionType     @default(PERCENTAGE_FIRST_MONTH)
+  commissionAmount  Int                @default(0)
+  startDate         DateTime?
+  status            PlacementStatus    @default(ACTIVE)
+  replacementReason String?
+  satisfactionNotes String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model CommunicationLog {
+  id         String        @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  channel    CommChannel
+  direction  CommDirection @default(OUTBOUND)
+  summary    String
+  loggedById String?
+  loggedBy   User?         @relation(fields: [loggedById], references: [id], onDelete: SetNull)
+  createdAt  DateTime      @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  authorName String
+  authorRole String
+  locality   String
+  rating     Int          @default(5)
+  quote      String
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+model FaqItem {
+  id          String  @id @default(cuid())
+  category    String  @default("GENERAL")
+  question    String
+  answer      String
+  sortOrder   Int     @default(0)
+  isPublished Boolean @default(true)
+
+  @@index([category, sortOrder])
+}
+
+model ContactEnquiry {
+  id        String   @id @default(cuid())
+  name      String
+  mobile    String
+  email     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model OtpVerification {
+  id         String     @id @default(cuid())
+  mobile     String
+  purpose    OtpPurpose
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int        @default(0)
+  verifiedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([mobile, purpose, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}

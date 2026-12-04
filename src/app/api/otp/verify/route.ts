@@ -1,0 +1,41 @@
+import { NextResponse } from "next/server";
+import { verifyOtpSchema } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyAndConsumeOtp } from "@/lib/adapters/otp";
+
+export async function POST(request: Request) {
+  const ip = getClientIp(request.headers);
+  const rl = checkRateLimit(`otp:verify:${ip}`, 20, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many verification attempts. Please wait a few minutes." },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request JSON" }, { status: 400 });
+  }
+
+  const parsed = verifyOtpSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Invalid verification input" },
+      { status: 400 }
+    );
+  }
+
+  const check = await verifyAndConsumeOtp(
+    parsed.data.mobile,
+    parsed.data.purpose,
+    parsed.data.code
+  );
+  if (!check.valid) {
+    return NextResponse.json({ error: check.reason }, { status: 400 });
+  }
+
+  return NextResponse.json({ ok: true, verified: true });
+}
