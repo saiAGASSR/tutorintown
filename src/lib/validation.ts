@@ -99,6 +99,7 @@ export const parentRequirementSchema = z.object({
   utmCampaign: z.string().trim().max(120).optional(),
   referrerUrl: z.string().trim().max(300).optional(),
   landingPage: z.string().trim().max(300).optional(),
+  turnstileToken: z.string().trim().max(2048).optional(),
   honeypot: z.string().max(0).optional(),
 });
 
@@ -162,6 +163,7 @@ export const tutorRegistrationSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{6}$/, "Verify your mobile number with the 6-digit OTP"),
+  turnstileToken: z.string().trim().max(2048).optional(),
   honeypot: z.string().max(0).optional(),
 });
 
@@ -171,6 +173,7 @@ export const contactEnquirySchema = z.object({
   email: z.string().trim().email().optional().or(z.literal("")),
   subject: z.string().trim().min(3).max(120),
   message: z.string().trim().min(10).max(1500),
+  turnstileToken: z.string().trim().max(2048).optional(),
   honeypot: z.string().max(0).optional(),
 });
 
@@ -255,3 +258,66 @@ export const placementUpdateSchema = z.object({
   replacementReason: z.string().trim().max(400).optional().nullable(),
   satisfactionNotes: z.string().trim().max(500).optional().nullable(),
 });
+
+export const ANALYTICS_EVENT_TYPES = [
+  "PAGE_VIEW",
+  "PAGE_EXIT",
+  "SCROLL_DEPTH",
+  "CTA_CLICK",
+  "WHATSAPP_CLICK",
+  "CALL_CLICK",
+  "FORM_START",
+  "FORM_STEP",
+  "FORM_ABANDON",
+  "FORM_SUBMIT",
+  "OTP_SENT",
+  "OTP_VERIFIED",
+  "DOC_UPLOADED",
+  "FAQ_TOGGLE",
+] as const;
+
+export const analyticsEventItemSchema = z.object({
+  visitorId: z.string().trim().min(6).max(64),
+  sessionId: z.string().trim().min(6).max(64),
+  eventType: z.enum(ANALYTICS_EVENT_TYPES),
+  pagePath: z.string().trim().min(1).max(200),
+  pageTitle: z.string().trim().max(160).optional(),
+  elementId: z.string().trim().max(80).optional(),
+  elementText: z.string().trim().max(120).optional(),
+  durationMs: z.coerce.number().int().min(0).max(1800000).optional(),
+  scrollPct: z.coerce.number().int().min(0).max(100).optional(),
+  deviceType: z.enum(["mobile", "tablet", "desktop"]).optional(),
+  referrer: z.string().trim().max(300).optional(),
+  utmSource: z.string().trim().max(100).optional(),
+  utmMedium: z.string().trim().max(100).optional(),
+  utmCampaign: z.string().trim().max(120).optional(),
+  metadata: z
+    .record(z.union([z.string().max(120), z.number(), z.boolean()]))
+    .optional(),
+});
+
+export const analyticsTrackBatchSchema = z.object({
+  events: z.array(analyticsEventItemSchema).min(1).max(25),
+});
+
+export const subscribeSchema = z
+  .object({
+    email: z.string().trim().email("Enter a valid email").optional().or(z.literal("")),
+    mobile: z
+      .string()
+      .trim()
+      .optional()
+      .or(z.literal(""))
+      .transform((v) => (v ? normalizeIndianMobile(v) : ""))
+      .refine((v) => v === "" || /^[6-9]\d{9}$/.test(v), {
+        message: "Enter a valid 10-digit Indian mobile number",
+      }),
+    role: z.enum(["PARENT", "TUTOR"]).default("PARENT"),
+    locality: z.string().trim().max(80).optional().or(z.literal("")),
+    sourcePage: z.string().trim().max(160).optional(),
+    utmSource: z.string().trim().max(100).optional(),
+    honeypot: z.string().max(0).optional(),
+  })
+  .refine((d) => Boolean(d.email) || Boolean(d.mobile), {
+    message: "Enter an email address or 10-digit mobile number",
+  });

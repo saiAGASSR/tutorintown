@@ -7,7 +7,7 @@ import { recordAuditLog } from "@/lib/audit";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`admin:login:${ip}`, 10, 15 * 60 * 1000);
+  const rl = await checkRateLimit(`admin:login:${ip}`, 10, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Try again in 15 minutes." },

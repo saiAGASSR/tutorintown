@@ -432,3 +432,43 @@ model AuditLog {
 
   @@index([entityType, entityId, createdAt])
 }
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  visitorId   String
+  sessionId   String
+  eventType   String
+  pagePath    String
+  pageTitle   String?
+  elementId   String?
+  elementText String?
+  durationMs  Int?
+  scrollPct   Int?
+  deviceType  String?
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([pagePath, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([sessionId, createdAt])
+}
+
+model Subscriber {
+  id         String   @id @default(cuid())
+  email      String?  @unique
+  mobile     String?  @unique
+  role       String   @default("PARENT")
+  locality   String?
+  sourcePage String?
+  status     String   @default("ACTIVE")
+  utmSource  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+}

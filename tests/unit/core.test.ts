@@ -2,11 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateTutorMatch } from "../../src/lib/matching";
 import {
+  analyticsTrackBatchSchema,
   normalizeIndianMobile,
   parentRequirementSchema,
+  subscribeSchema,
   tutorRegistrationSchema,
 } from "../../src/lib/validation";
 import { hasValidMagicSignature } from "../../src/lib/adapters/storage";
+import { computeBehaviorMetrics } from "../../src/lib/analytics-aggregate";
+import { checkRateLimit } from "../../src/lib/rate-limit";
+import { verifyTurnstileToken } from "../../src/lib/turnstile";
 
 test("normalizeIndianMobile cleans +91 and leading zero", () => {
   assert.equal(normalizeIndianMobile("+91 98480-11001"), "9848011001");
@@ -157,4 +162,112 @@ test("hasValidMagicSignature validates PDF/PNG/JPEG and rejects plain text", () 
     true
   );
   assert.equal(hasValidMagicSignature(Buffer.from("not actually a pdf"), "application/pdf"), false);
+});
+
+test("analyticsTrackBatchSchema & subscribeSchema validate events and subscriber inputs", () => {
+  const trackParsed = analyticsTrackBatchSchema.safeParse({
+    events: [
+      {
+        visitorId: "v_12345678",
+        sessionId: "s_12345678",
+        eventType: "PAGE_VIEW",
+        pagePath: "/find-a-tutor",
+        deviceType: "mobile",
+      },
+    ],
+  });
+  assert.equal(trackParsed.success, true);
+
+  const subParsed = subscribeSchema.safeParse({
+    email: "parent@example.com",
+    role: "PARENT",
+  });
+  assert.equal(subParsed.success, true);
+
+  const emptySub = subscribeSchema.safeParse({ email: "", mobile: "" });
+  assert.equal(emptySub.success, false);
+});
+
+test("computeBehaviorMetrics aggregates views, funnels, scroll, and duration", () => {
+  const now = new Date("2026-12-05T10:00:00.000Z");
+  const metrics = computeBehaviorMetrics([
+    {
+      visitorId: "v1",
+      sessionId: "s1",
+      eventType: "PAGE_VIEW",
+      pagePath: "/find-a-tutor",
+      elementText: null,
+      durationMs: null,
+      scrollPct: null,
+      deviceType: "mobile",
+      referrer: null,
+      utmSource: "instagram",
+      metadata: null,
+      createdAt: now,
+    },
+    {
+      visitorId: "v1",
+      sessionId: "s1",
+      eventType: "FORM_START",
+      pagePath: "/find-a-tutor",
+      elementText: null,
+      durationMs: null,
+      scrollPct: null,
+      deviceType: "mobile",
+      referrer: null,
+      utmSource: "instagram",
+      metadata: { form: "parent_lead" },
+      createdAt: now,
+    },
+    {
+      visitorId: "v1",
+      sessionId: "s1",
+      eventType: "FORM_SUBMIT",
+      pagePath: "/find-a-tutor",
+      elementText: "Submitted",
+      durationMs: null,
+      scrollPct: null,
+      deviceType: "mobile",
+      referrer: null,
+      utmSource: "instagram",
+      metadata: { form: "parent_lead" },
+      createdAt: now,
+    },
+    {
+      visitorId: "v1",
+      sessionId: "s1",
+      eventType: "PAGE_EXIT",
+      pagePath: "/find-a-tutor",
+      elementText: null,
+      durationMs: 45000,
+      scrollPct: 80,
+      deviceType: "mobile",
+      referrer: null,
+      utmSource: "instagram",
+      metadata: null,
+      createdAt: now,
+    },
+  ]);
+
+  assert.equal(metrics.overview.pageViews, 1);
+  assert.equal(metrics.overview.uniqueVisitors, 1);
+  assert.equal(metrics.overview.avgDurationMs, 45000);
+  assert.equal(metrics.overview.avgScrollPct, 80);
+  assert.equal(metrics.parentFunnel.pageVisits, 1);
+  assert.equal(metrics.parentFunnel.formStarts, 1);
+  assert.equal(metrics.parentFunnel.submitted, 1);
+});
+
+test("checkRateLimit enforces limit and verifyTurnstileToken skips when unconfigured", async () => {
+  const key = `unit:rl:${Date.now()}`;
+  const r1 = await checkRateLimit(key, 2, 10_000);
+  const r2 = await checkRateLimit(key, 2, 10_000);
+  const r3 = await checkRateLimit(key, 2, 10_000);
+  assert.equal(r1.allowed, true);
+  assert.equal(r2.allowed, true);
+  assert.equal(r3.allowed, false);
+
+  delete process.env.TURNSTILE_SECRET_KEY;
+  const t = await verifyTurnstileToken(undefined);
+  assert.equal(t.ok, true);
 });

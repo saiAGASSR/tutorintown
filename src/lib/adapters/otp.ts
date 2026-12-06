@@ -14,39 +14,242 @@ function hashOtpCode(mobile: string, code: string): string {
 }
 
 export function isDevOtpMode(): boolean {
+  const provider = process.env.OTP_PROVIDER || "dev";
+  if (provider !== "dev") return false;
   return (
-    process.env.NODE_ENV !== "production" &&
-    (process.env.OTP_PROVIDER || "dev") === "dev"
+    process.env.NODE_ENV !== "production" ||
+    process.env.ALLOW_DEMO_OTP_PREVIEW === "true"
   );
+}
+
+function toE164Indian(mobile: string): string {
+  const digits = mobile.replace(/\D/g, "");
+  return digits.startsWith("91") && digits.length === 12
+    ? `+${digits}`
+    : `+91${digits}`;
+}
+
+async function sendViaMetaWhatsApp(mobile: string, code: string): Promise<void> {
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+  const templateName =
+    process.env.WHATSAPP_OTP_TEMPLATE_NAME || "otp_verification";
+  const templateLang = process.env.WHATSAPP_OTP_TEMPLATE_LANG || "en_US";
+  const includeCopyButton =
+    (process.env.WHATSAPP_OTP_INCLUDE_COPY_BUTTON ?? "true") !== "false";
+
+  if (!phoneNumberId || !accessToken) {
+    throw new Error(
+      "Missing WHATSAPP_PHONE_NUMBER_ID or WHATSAPP_ACCESS_TOKEN for WhatsApp OTP"
+    );
+  }
+
+  const components: Record<string, unknown>[] = [
+    {
+      type: "body",
+      parameters: [{ type: "text", text: code }],
+    },
+  ];
+
+  if (includeCopyButton) {
+    components.push({
+      type: "button",
+      sub_type: "url",
+      index: "0",
+      parameters: [{ type: "text", text: code }],
+    });
+  }
+
+  const res = await fetch(
+    `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: toE164Indian(mobile).replace("+", ""),
+        type: "template",
+        template: {
+          name: templateName,
+          language: { code: templateLang },
+          components,
+        },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Meta WhatsApp OTP error (${res.status}): ${errText}`);
+  }
+}
+
+async function sendViaTwilioVerify(mobile: string): Promise<void> {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  const channel = process.env.TWILIO_VERIFY_CHANNEL || "sms";
+
+  if (!accountSid || !authToken || !serviceSid) {
+    throw new Error(
+      "Missing TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, or TWILIO_VERIFY_SERVICE_SID"
+    );
+  }
+
+  const basicAuth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
+  const formBody = new URLSearchParams({
+    To: toE164Indian(mobile),
+    Channel: channel,
+  });
+
+  const res = await fetch(
+    `https://verify.twilio.com/v2/Services/${serviceSid}/Verifications`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${basicAuth}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: formBody.toString(),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Twilio Verify send error (${res.status}): ${errText}`);
+  }
+}
+
+async function checkViaTwilioVerify(
+  mobile: string,
+  code: string
+): Promise<boolean> {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+
+  if (!accountSid || !authToken || !serviceSid) {
+    throw new Error("Twilio Verify environment variables are not configured");
+  }
+
+  const basicAuth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
+  const formBody = new URLSearchParams({
+    To: toE164Indian(mobile),
+    Code: code,
+  });
+
+  const res = await fetch(
+    `https://verify.twilio.com/v2/Services/${serviceSid}/VerificationCheck`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${basicAuth}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: formBody.toString(),
+    }
+  );
+
+  if (!res.ok) {
+    return false;
+  }
+
+  const data = (await res.json()) as { status?: string; valid?: boolean };
+  return data.status === "approved" || data.valid === true;
+}
+
+async function dispatchOtpProvider(
+  provider: string,
+  mobile: string,
+  purpose: OtpPurpose,
+  code: string,
+  expiresAt: Date
+): Promise<{ devPreviewCode?: string }> {
+  if (provider === "dev") {
+    console.info(`[DEV OTP] ${purpose} for ${mobile}: ${code}`);
+    return isDevOtpMode() ? { devPreviewCode: code } : {};
+  }
+
+  if (provider === "whatsapp_cloud") {
+    await sendViaMetaWhatsApp(mobile, code);
+    await prisma.otpVerification.create({
+      data: {
+        mobile,
+        purpose,
+        codeHash: hashOtpCode(mobile, code),
+        expiresAt,
+      },
+    });
+    return {};
+  }
+
+  if (provider === "twilio_verify") {
+    await sendViaTwilioVerify(mobile);
+    await prisma.otpVerification.create({
+      data: {
+        mobile,
+        purpose,
+        codeHash: "TWILIO_VERIFY",
+        expiresAt,
+      },
+    });
+    return {};
+  }
+
+  throw new Error(`Unsupported OTP_PROVIDER "${provider}"`);
 }
 
 export async function issueOtp(
   mobile: string,
   purpose: OtpPurpose
-): Promise<{ expiresAt: Date; devPreviewCode?: string }> {
+): Promise<{ expiresAt: Date; devPreviewCode?: string; provider: string }> {
   const code = String(crypto.randomInt(100000, 999999));
   const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
+  const primary = process.env.OTP_PROVIDER || "dev";
+  const fallback = process.env.OTP_FALLBACK_PROVIDER?.trim();
 
-  await prisma.otpVerification.create({
-    data: {
-      mobile,
-      purpose,
-      codeHash: hashOtpCode(mobile, code),
-      expiresAt,
-    },
-  });
-
-  const provider = process.env.OTP_PROVIDER || "dev";
-  if (provider === "dev") {
-    console.info(`[DEV OTP] ${purpose} for ${mobile}: ${code}`);
-    return {
-      expiresAt,
-      ...(isDevOtpMode() ? { devPreviewCode: code } : {}),
-    };
+  if (primary === "dev") {
+    await prisma.otpVerification.create({
+      data: {
+        mobile,
+        purpose,
+        codeHash: hashOtpCode(mobile, code),
+        expiresAt,
+      },
+    });
+    const out = await dispatchOtpProvider("dev", mobile, purpose, code, expiresAt);
+    return { expiresAt, provider: "dev", ...out };
   }
 
-  // Production hook for MSG91 / Twilio / WhatsApp Cloud API
-  throw new Error(`Configured OTP_PROVIDER "${provider}" handler is not wired yet`);
+  try {
+    const out = await dispatchOtpProvider(
+      primary,
+      mobile,
+      purpose,
+      code,
+      expiresAt
+    );
+    return { expiresAt, provider: primary, ...out };
+  } catch (primaryErr) {
+    if (fallback && fallback !== primary) {
+      console.warn(
+        `[OTP] Primary "${primary}" failed, falling back to "${fallback}":`,
+        primaryErr
+      );
+      const out = await dispatchOtpProvider(
+        fallback,
+        mobile,
+        purpose,
+        code,
+        expiresAt
+      );
+      return { expiresAt, provider: fallback, ...out };
+    }
+    throw primaryErr;
+  }
 }
 
 export async function verifyAndConsumeOtp(
@@ -65,25 +268,55 @@ export async function verifyAndConsumeOtp(
   });
 
   if (!record) {
-    return { valid: false, reason: "OTP expired or not requested. Request a new code." };
+    return {
+      valid: false,
+      reason: "OTP expired or not requested. Request a new code.",
+    };
   }
 
   if (record.attempts >= MAX_VERIFY_ATTEMPTS) {
-    return { valid: false, reason: "Too many failed attempts. Request a new OTP." };
+    return {
+      valid: false,
+      reason: "Too many failed attempts. Request a new OTP.",
+    };
+  }
+
+  if (record.codeHash === "TWILIO_VERIFY") {
+    const approved = await checkViaTwilioVerify(mobile, code);
+    if (!approved) {
+      await prisma.otpVerification.update({
+        where: { id: record.id },
+        data: { attempts: { increment: 1 } },
+      });
+      return {
+        valid: false,
+        reason: "Incorrect OTP code. Please check and retry.",
+      };
+    }
+
+    await prisma.otpVerification.update({
+      where: { id: record.id },
+      data: { verifiedAt: new Date() },
+    });
+    return { valid: true };
   }
 
   const expectedHash = hashOtpCode(mobile, code);
-  const matches = crypto.timingSafeEqual(
-    Buffer.from(record.codeHash, "hex"),
-    Buffer.from(expectedHash, "hex")
-  );
+  const storedBuf = Buffer.from(record.codeHash, "hex");
+  const expectedBuf = Buffer.from(expectedHash, "hex");
+  const matches =
+    storedBuf.length === expectedBuf.length &&
+    crypto.timingSafeEqual(storedBuf, expectedBuf);
 
   if (!matches) {
     await prisma.otpVerification.update({
       where: { id: record.id },
       data: { attempts: { increment: 1 } },
     });
-    return { valid: false, reason: "Incorrect OTP code. Please check and retry." };
+    return {
+      valid: false,
+      reason: "Incorrect OTP code. Please check and retry.",
+    };
   }
 
   await prisma.otpVerification.update({

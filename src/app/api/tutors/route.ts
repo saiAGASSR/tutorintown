@@ -4,6 +4,8 @@ import { tutorRegistrationSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { hasRecentVerifiedOtp, verifyAndConsumeOtp } from "@/lib/adapters/otp";
 import { generateReferenceCode, generateResumeToken } from "@/lib/reference";
+import { notifyNewTutorReceived } from "@/lib/adapters/notifications";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 function optionalNumber(val: number | "" | undefined): number | null {
   return typeof val === "number" && !Number.isNaN(val) ? val : null;
@@ -11,7 +13,7 @@ function optionalNumber(val: number | "" | undefined): number | null {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`tutor:create:${ip}`, 8, 15 * 60 * 1000);
+  const rl = await checkRateLimit(`tutor:create:${ip}`, 8, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions. Please try again later." },
@@ -40,6 +42,14 @@ export async function POST(request: Request) {
   const data = parsed.data;
   if (data.honeypot) {
     return NextResponse.json({ ok: true });
+  }
+
+  const turnstile = await verifyTurnstileToken(data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error || "Human verification failed" },
+      { status: 400 }
+    );
   }
 
   const recentlyVerified = await hasRecentVerifiedOtp(data.mobile, "TUTOR_REG");
@@ -132,6 +142,15 @@ export async function POST(request: Request) {
       direction: "INTERNAL",
       summary: `Tutor application ${referenceCode} created (${data.locality}, ${data.subjects.join(", ")}). Pending document upload.`,
     },
+  });
+
+  await notifyNewTutorReceived({
+    tutorId: tutor.id,
+    referenceCode,
+    fullName: data.fullName,
+    mobile: data.mobile,
+    locality: data.locality,
+    subjects: data.subjects,
   });
 
   return NextResponse.json(

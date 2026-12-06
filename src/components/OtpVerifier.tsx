@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { trackEvent } from "@/lib/analytics-client";
 
 interface OtpVerifierProps {
   mobile: string;
@@ -59,6 +60,12 @@ export function OtpVerifier({
         setSentOnce(true);
         setCooldown(30);
         setDevCode(data.devPreviewCode || null);
+        trackEvent({
+          eventType: "OTP_SENT",
+          metadata: {
+            form: purpose === "PARENT_LEAD" ? "parent_lead" : "tutor_reg",
+          },
+        });
       }
     } catch {
       setError("Network error while sending OTP");
@@ -82,6 +89,12 @@ export function OtpVerifier({
         onVerifiedChange(false);
       } else {
         onVerifiedChange(true);
+        trackEvent({
+          eventType: "OTP_VERIFIED",
+          metadata: {
+            form: purpose === "PARENT_LEAD" ? "parent_lead" : "tutor_reg",
+          },
+        });
       }
     } catch {
       setError("Network error while verifying OTP");

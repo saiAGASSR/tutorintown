@@ -21,7 +21,7 @@ export async function POST(
 ) {
   const { id } = await context.params;
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`tutor:doc:${ip}`, 20, 15 * 60 * 1000);
+  const rl = await checkRateLimit(`tutor:doc:${ip}`, 20, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many uploads. Please wait a few minutes." },

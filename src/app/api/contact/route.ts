@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { contactEnquirySchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`contact:${ip}`, 8, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`contact:${ip}`, 8, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions. Please try again in a few minutes." },
@@ -30,6 +31,14 @@ export async function POST(request: Request) {
 
   if (parsed.data.honeypot) {
     return NextResponse.json({ ok: true });
+  }
+
+  const turnstile = await verifyTurnstileToken(parsed.data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error || "Human verification failed" },
+      { status: 400 }
+    );
   }
 
   await prisma.contactEnquiry.create({

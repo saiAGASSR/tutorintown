@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
+import { trackEvent } from "@/lib/analytics-client";
+import { TurnstileWidget } from "./TurnstileWidget";
 
 export function ContactForm() {
   const [name, setName] = useState("");
@@ -10,6 +12,7 @@ export function ContactForm() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -30,6 +33,7 @@ export function ContactForm() {
           email,
           subject,
           message,
+          turnstileToken: turnstileToken || undefined,
           honeypot,
         }),
       });
@@ -38,6 +42,12 @@ export function ContactForm() {
         setError(data.error || "Unable to send message");
       } else {
         setSuccess(data.message || "Message received!");
+        trackEvent({
+          eventType: "FORM_SUBMIT",
+          elementId: "contact_form",
+          elementText: "Contact Enquiry Submitted",
+          metadata: { form: "contact_enquiry" },
+        });
         setName("");
         setMobile("");
         setEmail("");
@@ -141,6 +151,8 @@ export function ContactForm() {
           {success}
         </div>
       )}
+
+      <TurnstileWidget onTokenChange={setTurnstileToken} />
 
       <button
         type="submit"

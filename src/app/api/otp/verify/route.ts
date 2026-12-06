@@ -5,7 +5,7 @@ import { verifyAndConsumeOtp } from "@/lib/adapters/otp";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`otp:verify:${ip}`, 20, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`otp:verify:${ip}`, 20, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many verification attempts. Please wait a few minutes." },

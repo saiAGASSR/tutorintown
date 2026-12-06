@@ -5,7 +5,7 @@ import { issueOtp } from "@/lib/adapters/otp";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const ipLimit = checkRateLimit(`otp:send:ip:${ip}`, 12, 10 * 60 * 1000);
+  const ipLimit = await checkRateLimit(`otp:send:ip:${ip}`, 12, 10 * 60 * 1000);
   if (!ipLimit.allowed) {
     return NextResponse.json(
       { error: "Too many OTP requests from this network. Try again shortly." },
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const mobileLimit = checkRateLimit(
+  const mobileLimit = await checkRateLimit(
     `otp:send:mob:${parsed.data.mobile}`,
     5,
     10 * 60 * 1000

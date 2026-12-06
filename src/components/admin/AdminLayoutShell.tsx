@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Briefcase,
   ClipboardList,
   FileText,
@@ -25,6 +26,7 @@ interface AdminLayoutShellProps {
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/leads", label: "Parent Leads", icon: ClipboardList },
   { href: "/admin/tutors", label: "Tutors & Docs", icon: Users },
   { href: "/admin/placements", label: "Placements", icon: Briefcase },

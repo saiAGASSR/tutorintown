@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -26,6 +26,8 @@ import {
 import { SearchableSelect } from "./SearchableSelect";
 import { ChipGroup } from "./ChipGroup";
 import { OtpVerifier } from "./OtpVerifier";
+import { TurnstileWidget } from "./TurnstileWidget";
+import { trackEvent } from "@/lib/analytics-client";
 
 type DocType =
   | "GOVT_ID"
@@ -45,6 +47,42 @@ export function TutorRegistrationWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [otpVerified, setOtpVerified] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const startedRef = useRef(false);
+  const submittedRef = useRef(false);
+  const stepRef = useRef<number>(1);
+
+  useEffect(() => {
+    stepRef.current = step;
+    if (step >= 4) {
+      submittedRef.current = true;
+    }
+  }, [step]);
+
+  useEffect(() => {
+    return () => {
+      if (startedRef.current && !submittedRef.current) {
+        trackEvent({
+          eventType: "FORM_ABANDON",
+          pagePath: "/become-a-tutor",
+          elementId: "tutor_registration_wizard",
+          metadata: { form: "tutor_reg", lastStep: stepRef.current },
+          useBeacon: true,
+        });
+      }
+    };
+  }, []);
+
+  function markStarted() {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackEvent({
+        eventType: "FORM_START",
+        elementId: "tutor_registration_wizard",
+        metadata: { form: "tutor_reg" },
+      });
+    }
+  }
 
   // Stage 1 fields
   const [fullName, setFullName] = useState("");
@@ -148,13 +186,20 @@ export function TutorRegistrationWizard() {
   }
 
   function handleNext() {
+    markStarted();
     const err = validateStep(step as 1 | 2 | 3);
     if (err) {
       setError(err);
       return;
     }
     setError(null);
-    setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s));
+    const nextStep = step < 3 ? ((step + 1) as 2 | 3) : step;
+    trackEvent({
+      eventType: "FORM_STEP",
+      elementId: "tutor_registration_wizard",
+      metadata: { form: "tutor_reg", step: nextStep },
+    });
+    setStep(nextStep);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -209,6 +254,7 @@ export function TutorRegistrationWizard() {
           preferredStudentType,
           consentAccepted,
           otpCode,
+          turnstileToken: turnstileToken || undefined,
           honeypot,
         }),
       });
@@ -216,6 +262,13 @@ export function TutorRegistrationWizard() {
       if (!res.ok) {
         setError(data.error || "Unable to register tutor profile");
       } else {
+        submittedRef.current = true;
+        trackEvent({
+          eventType: "FORM_SUBMIT",
+          elementId: "tutor_registration_wizard",
+          elementText: `Tutor Applied (${locality})`,
+          metadata: { form: "tutor_reg", locality },
+        });
         setCreatedTutor({
           tutorId: data.tutorId,
           referenceCode: data.referenceCode,
@@ -252,6 +305,11 @@ export function TutorRegistrationWizard() {
       if (!res.ok) {
         setError(data.error || "File upload failed");
       } else {
+        trackEvent({
+          eventType: "DOC_UPLOADED",
+          elementId: `tutor_doc_${docType.toLowerCase()}`,
+          metadata: { form: "tutor_reg", docType },
+        });
         setUploadedDocs((prev) => ({
           ...prev,
           [docType]: data.document,
@@ -522,7 +580,10 @@ export function TutorRegistrationWizard() {
                   <input
                     required
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    onChange={(e) => {
+                      markStarted();
+                      setFullName(e.target.value);
+                    }}
                     placeholder="As per ID proof"
                     className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   />
@@ -996,6 +1057,7 @@ export function TutorRegistrationWizard() {
                   . <span className="text-[#FF6B1A]">*</span>
                 </span>
               </label>
+              <TurnstileWidget onTokenChange={setTurnstileToken} />
             </div>
           )}
 

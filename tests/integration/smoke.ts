@@ -171,6 +171,62 @@ async function run() {
   const streamedText = await docAuth.text();
   assert.ok(streamedText.startsWith("%PDF-1.4"));
 
+  // 7. Analytics Tracking + Client Subscription + Admin Analytics API
+  const trackRes = await fetch(`${BASE}/api/analytics/track`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      events: [
+        {
+          visitorId: "v_smoke_1234",
+          sessionId: "s_smoke_1234",
+          eventType: "PAGE_VIEW",
+          pagePath: "/find-a-tutor",
+          deviceType: "desktop",
+          utmSource: "smoke_test",
+        },
+        {
+          visitorId: "v_smoke_1234",
+          sessionId: "s_smoke_1234",
+          eventType: "FORM_START",
+          pagePath: "/find-a-tutor",
+          metadata: { form: "parent_lead" },
+        },
+        {
+          visitorId: "v_smoke_1234",
+          sessionId: "s_smoke_1234",
+          eventType: "PAGE_EXIT",
+          pagePath: "/find-a-tutor",
+          durationMs: 32000,
+          scrollPct: 75,
+        },
+      ],
+    }),
+  });
+  assert.equal(trackRes.status, 200);
+
+  const subRes = await fetch(`${BASE}/api/subscribe`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: `smoke.${Date.now()}@example.com`,
+      role: "PARENT",
+      sourcePage: "/",
+    }),
+  });
+  assert.equal(subRes.status, 201);
+
+  const analyticsUnauth = await fetch(`${BASE}/api/admin/analytics?range=7d`);
+  assert.equal(analyticsUnauth.status, 401);
+
+  const analyticsAuth = await fetch(`${BASE}/api/admin/analytics?range=7d`, {
+    headers: { cookie: setCookie.split(";")[0] },
+  });
+  assert.equal(analyticsAuth.status, 200);
+  const analyticsData = await analyticsAuth.json();
+  assert.ok(analyticsData.overview.pageViews >= 1);
+  assert.ok(analyticsData.subscriptions.subscribersCount >= 1);
+
   console.log("All integration smoke checks passed!");
 }
 

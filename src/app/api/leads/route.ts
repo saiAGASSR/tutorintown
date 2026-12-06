@@ -6,6 +6,7 @@ import { hasRecentVerifiedOtp, verifyAndConsumeOtp } from "@/lib/adapters/otp";
 import { calculateSlaDueAt, generateReferenceCode } from "@/lib/reference";
 import { notifyNewLeadReceived } from "@/lib/adapters/notifications";
 import { BRAND } from "@/lib/constants";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 function optionalNumber(val: number | "" | undefined): number | null {
   return typeof val === "number" && !Number.isNaN(val) ? val : null;
@@ -13,7 +14,7 @@ function optionalNumber(val: number | "" | undefined): number | null {
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
-  const rl = checkRateLimit(`lead:create:${ip}`, 10, 15 * 60 * 1000);
+  const rl = await checkRateLimit(`lead:create:${ip}`, 10, 15 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many submissions. Please try again later." },
@@ -42,6 +43,14 @@ export async function POST(request: Request) {
   const data = parsed.data;
   if (data.honeypot) {
     return NextResponse.json({ ok: true, referenceCode: "TIT-L-RECEIVED" });
+  }
+
+  const turnstile = await verifyTurnstileToken(data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error || "Human verification failed" },
+      { status: 400 }
+    );
   }
 
   // Ensure mobile was verified via OTP (either already verified inline or via submitted code)
@@ -158,12 +167,16 @@ export async function POST(request: Request) {
   });
 
   await notifyNewLeadReceived({
+    leadId: created.id,
     referenceCode,
     parentName: data.parentName,
     mobile: data.mobile,
+    whatsapp: data.whatsapp,
     locality: data.locality,
     subjects: data.subjects,
     classGrade: data.classGrade,
+    board: data.board,
+    teachingMode: data.teachingMode,
   });
 
   return NextResponse.json(

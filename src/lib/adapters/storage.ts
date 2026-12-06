@@ -1,6 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -11,10 +16,44 @@ export const ALLOWED_DOC_MIMES = new Set([
   "image/webp",
 ]);
 
+let cachedS3Client: S3Client | null = null;
+
+function isS3Storage(): boolean {
+  const p = (process.env.STORAGE_PROVIDER || "local").toLowerCase();
+  return p === "s3" || p === "r2";
+}
+
+function getS3Config() {
+  const bucket = process.env.S3_BUCKET?.trim();
+  const accessKeyId = process.env.S3_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY?.trim();
+  const region = process.env.S3_REGION?.trim() || "auto";
+  const endpoint = process.env.S3_ENDPOINT?.trim() || undefined;
+
+  if (!bucket || !accessKeyId || !secretAccessKey) {
+    throw new Error(
+      "Missing S3_BUCKET, S3_ACCESS_KEY_ID, or S3_SECRET_ACCESS_KEY for S3/R2 storage"
+    );
+  }
+
+  if (!cachedS3Client) {
+    cachedS3Client = new S3Client({
+      region,
+      ...(endpoint ? { endpoint } : {}),
+      credentials: { accessKeyId, secretAccessKey },
+    });
+  }
+
+  return { client: cachedS3Client, bucket };
+}
+
 function getPrivateRoot(): string {
   const configured = process.env.LOCAL_STORAGE_DIR;
   if (configured) {
     return path.resolve(/*turbopackIgnore: true*/ process.cwd(), configured);
+  }
+  if (process.env.VERCEL === "1") {
+    return path.join(/*turbopackIgnore: true*/ "/tmp", "tutorintown-private");
   }
   return path.join(/*turbopackIgnore: true*/ process.cwd(), "storage", "private");
 }
@@ -81,6 +120,25 @@ export async function savePrivateDocument(
     mimeType
   )}`;
 
+  if (isS3Storage()) {
+    const { client, bucket } = getS3Config();
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: `private/${fileKey}`,
+        Body: buffer,
+        ContentType: mimeType,
+      })
+    );
+    return fileKey;
+  }
+
+  if (process.env.VERCEL === "1") {
+    console.warn(
+      "[Storage] Using ephemeral /tmp storage on Vercel. Set STORAGE_PROVIDER=s3 (R2/S3) for persistent tutor documents."
+    );
+  }
+
   const root = getPrivateRoot();
   const fullPath = path.resolve(/*turbopackIgnore: true*/ root, fileKey);
   if (!fullPath.startsWith(root + path.sep)) {
@@ -93,6 +151,21 @@ export async function savePrivateDocument(
 }
 
 export async function readPrivateDocument(storageKey: string): Promise<Buffer> {
+  if (isS3Storage()) {
+    const { client, bucket } = getS3Config();
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: `private/${storageKey}`,
+      })
+    );
+    if (!res.Body) {
+      throw new Error("Empty object body");
+    }
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  }
+
   const root = getPrivateRoot();
   const fullPath = path.resolve(/*turbopackIgnore: true*/ root, storageKey);
   if (!fullPath.startsWith(root + path.sep)) {

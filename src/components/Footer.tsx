@@ -6,6 +6,7 @@ import {
   SUBJECT_SEO_PAGES,
   buildWhatsAppUrl,
 } from "@/lib/constants";
+import { SubscribeBox } from "./SubscribeBox";
 
 export function Footer() {
   const whatsappHref = buildWhatsAppUrl(
@@ -14,7 +15,10 @@ export function Footer() {
 
   return (
     <footer className="bg-[#171B36] text-slate-300 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <SubscribeBox />
+      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Brand Column */}
         <div>
           <div className="flex items-center gap-2.5 mb-4">

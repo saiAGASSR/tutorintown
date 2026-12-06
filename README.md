@@ -21,6 +21,7 @@ Consultancy-led home, tutor-home, and online 1-on-1 tuition platform built with 
 - **Lead Workspace (`/admin/leads/[id]`)**: Lead pipeline management (enforcing `lostReason` when marked `LOST`), follow-up reminders, call/WhatsApp templates, communication log, **100-point rule-based Tutor Matching Engine**, tutor shortlisting, and confirmed placement recording.
 - **Tutor Verification Console (`/admin/tutors/[id]`)**: Approve/reject tutors and inspect uploaded verification documents through `/api/admin/documents/[docId]` (RBAC-gated & audited).
 - **Placements & Replacements (`/admin/placements`)**: Track monthly fee/commission and trigger 7-day tutor replacements.
+- **Complete Website & Funnel Analytics (`/admin/analytics`)**: Tracks first-party page views, avg time spent, scroll depth, CTA/WhatsApp/call clicks, FAQ expansions, Parent & Tutor multi-step form drop-off funnels, client subscriptions (`Subscriber` + marketing opt-ins), UTM attribution, CSV export, and optional GA4/GTM integration (`NEXT_PUBLIC_GA_MEASUREMENT_ID` / `NEXT_PUBLIC_GTM_ID`).
 
 ---
 
@@ -73,6 +74,8 @@ Visit `http://localhost:3000` (Public site) or `http://localhost:3000/admin/logi
 ---
 
 ## Production Integration Notes
-- **OTP & SMS/WhatsApp (`src/lib/adapters/otp.ts`, `src/lib/adapters/notifications.ts`)**: Currently defaults to `OTP_PROVIDER=dev` in non-production environments. Wire MSG91 / Twilio / Meta WhatsApp Cloud API via environment config before public launch.
-- **Private Document Storage (`src/lib/adapters/storage.ts`)**: Stores files outside `/public` locally by default (`STORAGE_PROVIDER=local`). Swap to private S3/Cloudflare R2 signed URLs in production.
+- **OTP & SMS/WhatsApp (`src/lib/adapters/otp.ts`)**: Supports `OTP_PROVIDER=dev | whatsapp_cloud | twilio_verify` with optional `OTP_FALLBACK_PROVIDER`. Set Meta WhatsApp Cloud or Twilio Verify credentials in `.env` (see `.env.example`).
+- **Counselor Alerts (`src/lib/adapters/notifications.ts`)**: Supports `NOTIFICATION_PROVIDER=dev | resend | smtp | whatsapp_cloud` (comma-separated supported, e.g., `resend,whatsapp_cloud` or `smtp,whatsapp_cloud`) sending to `COUNSELOR_ALERT_EMAIL` and `COUNSELOR_ALERT_WHATSAPP`.
+- **Bot & Rate-Limit Hardening (`src/lib/turnstile.ts`, `src/lib/rate-limit.ts`)**: Automatically activates **Cloudflare Turnstile** on public forms when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` are set, and switches to **Upstash Redis** rate limiting when `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` are set.
+- **Private Document Storage (`src/lib/adapters/storage.ts`)**: Stores files outside `/public` locally by default (`STORAGE_PROVIDER=local`). Use a persistent volume on VPS/Docker or swap to private S3/Cloudflare R2 for serverless hosts.
 - **Security**: Change `ADMIN_SESSION_SECRET`, `SEED_ADMIN_PASSWORD`, and database credentials before deploying.

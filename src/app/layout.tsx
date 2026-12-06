@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/lib/constants";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
+import { GoogleAnalyticsScripts } from "@/components/GoogleAnalyticsScripts";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -47,6 +50,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={jakarta.variable}>
       <body className="min-h-screen flex flex-col bg-white text-[#171B36]">
+        <GoogleAnalyticsScripts />
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
+        </Suspense>
         {children}
       </body>
     </html>

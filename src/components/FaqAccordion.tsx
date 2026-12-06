@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { trackEvent } from "@/lib/analytics-client";
 
 export interface FaqDisplayItem {
   id: string;
@@ -28,7 +29,18 @@ export function FaqAccordion({ items }: { items: FaqDisplayItem[] }) {
           >
             <button
               type="button"
-              onClick={() => setOpenId(isOpen ? null : item.id)}
+              onClick={() => {
+                const opening = !isOpen;
+                setOpenId(opening ? item.id : null);
+                if (opening) {
+                  trackEvent({
+                    eventType: "FAQ_TOGGLE",
+                    elementId: `faq_${item.id}`,
+                    elementText: item.question,
+                    metadata: { category: item.category },
+                  });
+                }
+              }}
               aria-expanded={isOpen}
               className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors duration-200"
             >

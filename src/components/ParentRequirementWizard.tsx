@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -27,6 +27,8 @@ import {
 import { SearchableSelect } from "./SearchableSelect";
 import { ChipGroup } from "./ChipGroup";
 import { OtpVerifier } from "./OtpVerifier";
+import { TurnstileWidget } from "./TurnstileWidget";
+import { captureAndGetUtms, trackEvent } from "@/lib/analytics-client";
 
 const DRAFT_STORAGE_KEY = "tutorintown_parent_lead_draft_v1";
 
@@ -118,6 +120,7 @@ export function ParentRequirementWizard() {
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [showOptional, setShowOptional] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{
@@ -126,6 +129,30 @@ export function ParentRequirementWizard() {
     duplicate?: boolean;
     message?: string;
   } | null>(null);
+  const startedRef = useRef(false);
+  const submittedRef = useRef(false);
+  const stepRef = useRef<number>(1);
+
+  useEffect(() => {
+    stepRef.current = step;
+    if (step === 4) {
+      submittedRef.current = true;
+    }
+  }, [step]);
+
+  useEffect(() => {
+    return () => {
+      if (startedRef.current && !submittedRef.current) {
+        trackEvent({
+          eventType: "FORM_ABANDON",
+          pagePath: "/find-a-tutor",
+          elementId: "parent_requirement_wizard",
+          metadata: { form: "parent_lead", lastStep: stepRef.current },
+          useBeacon: true,
+        });
+      }
+    };
+  }, []);
 
   const localityOptions = HYDERABAD_LOCALITIES.map((l) => l.locality);
 
@@ -160,6 +187,14 @@ export function ParentRequirementWizard() {
   }, [form, step]);
 
   function update<K extends keyof FormState>(key: K, val: FormState[K]) {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackEvent({
+        eventType: "FORM_START",
+        elementId: "parent_requirement_wizard",
+        metadata: { form: "parent_lead" },
+      });
+    }
     setForm((prev) => ({ ...prev, [key]: val }));
   }
 
@@ -195,7 +230,13 @@ export function ParentRequirementWizard() {
       return;
     }
     setError(null);
-    setStep((s) => (s < 3 ? ((s + 1) as 2 | 3) : s));
+    const nextStep = step < 3 ? ((step + 1) as 2 | 3) : step;
+    trackEvent({
+      eventType: "FORM_STEP",
+      elementId: "parent_requirement_wizard",
+      metadata: { form: "parent_lead", step: nextStep },
+    });
+    setStep(nextStep);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -210,6 +251,7 @@ export function ParentRequirementWizard() {
     setSubmitting(true);
 
     const urlParams = new URLSearchParams(window.location.search);
+    const sessionUtms = captureAndGetUtms();
     const payload = {
       parentName: form.parentName,
       mobile: form.mobile,
@@ -251,11 +293,12 @@ export function ParentRequirementWizard() {
 
       privacyConsent: form.privacyConsent,
       otpCode: form.otpCode,
+      turnstileToken: turnstileToken || undefined,
       honeypot: form.honeypot,
 
-      utmSource: urlParams.get("utm_source") || undefined,
-      utmMedium: urlParams.get("utm_medium") || undefined,
-      utmCampaign: urlParams.get("utm_campaign") || undefined,
+      utmSource: urlParams.get("utm_source") || sessionUtms.utmSource || undefined,
+      utmMedium: urlParams.get("utm_medium") || sessionUtms.utmMedium || undefined,
+      utmCampaign: urlParams.get("utm_campaign") || sessionUtms.utmCampaign || undefined,
       referrerUrl: document.referrer || undefined,
       landingPage: window.location.pathname,
     };
@@ -270,6 +313,18 @@ export function ParentRequirementWizard() {
       if (!res.ok) {
         setError(data.error || "Failed to submit requirement");
       } else {
+        submittedRef.current = true;
+        trackEvent({
+          eventType: "FORM_SUBMIT",
+          elementId: "parent_requirement_wizard",
+          elementText: `Parent Lead (${form.locality})`,
+          metadata: {
+            form: "parent_lead",
+            locality: form.locality,
+            board: form.board,
+            duplicate: Boolean(data.duplicate),
+          },
+        });
         setResult({
           referenceCode: data.referenceCode,
           slaHours: data.slaHours || 24,
@@ -898,6 +953,7 @@ export function ParentRequirementWizard() {
                     Send occasional academic tips and seasonal study updates (optional).
                   </span>
                 </label>
+                <TurnstileWidget onTokenChange={setTurnstileToken} />
               </div>
             </div>
           )}

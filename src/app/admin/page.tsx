@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BarChart3, CheckCircle2, ClipboardList, UserCheck, Users } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin-page-guard";
 import { AdminLayoutShell } from "@/components/admin/AdminLayoutShell";
 import { prisma } from "@/lib/prisma";
@@ -115,15 +115,24 @@ export default async function AdminDashboardPage() {
               Track SLA compliance, tutor verification queue, and active matches.
             </p>
           </div>
-          {overdueSlaLeads > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/admin/leads?overdue=true"
-              className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm"
+              href="/admin/analytics"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#3B43DC] hover:bg-[#282FA8] text-white px-4 py-2.5 text-xs font-bold shadow-sm"
             >
-              <AlertTriangle className="w-4 h-4" />
-              {overdueSlaLeads} Overdue SLA Lead(s)
+              <BarChart3 className="w-4 h-4" />
+              Complete Analytics
             </Link>
-          )}
+            {overdueSlaLeads > 0 && (
+              <Link
+                href="/admin/leads?overdue=true"
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm"
+              >
+                <AlertTriangle className="w-4 h-4" />
+                {overdueSlaLeads} Overdue SLA Lead(s)
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* KPI Cards */}
