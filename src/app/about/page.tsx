@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Lock, ShieldCheck, Users } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { BRAND } from "@/lib/constants";
 
@@ -13,18 +14,16 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <PublicShell>
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            About {BRAND.name}
-          </h1>
-          <p className="mt-3 text-indigo-100 max-w-2xl">
-            We believe finding a trustworthy home or online tutor should feel
-            personal, structured, and completely private—not like posting your
-            phone number on a crowded classifieds board.
-          </p>
-        </div>
-      </section>
+      <LearningBanner character="teacher">
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          About {BRAND.name}
+        </h1>
+        <p className="mt-3 text-indigo-100 max-w-2xl">
+          We believe finding a trustworthy home or online tutor should feel
+          personal, structured, and completely private—not like posting your
+          phone number on a crowded classifieds board.
+        </p>
+      </LearningBanner>
 
       <section className="py-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -60,7 +59,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[#FFF4E8] p-8 border border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div data-reveal className="rounded-2xl bg-[#FFF4E8] p-8 border border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <h2 className="text-xl font-extrabold text-[#171B36]">
               Ready to get started in Hyderabad?

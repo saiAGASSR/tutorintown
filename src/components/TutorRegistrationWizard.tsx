@@ -25,6 +25,7 @@ import {
 } from "@/lib/constants";
 import { SearchableSelect } from "./SearchableSelect";
 import { ChipGroup } from "./ChipGroup";
+import { WizardProgress } from "./WizardProgress";
 import { OtpVerifier } from "./OtpVerifier";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { trackEvent } from "@/lib/analytics-client";
@@ -200,7 +201,6 @@ export function TutorRegistrationWizard() {
       metadata: { form: "tutor_reg", step: nextStep },
     });
     setStep(nextStep);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleProfileSubmit(e: React.FormEvent) {
@@ -275,7 +275,6 @@ export function TutorRegistrationWizard() {
           resumeToken: data.resumeToken,
         });
         setStep(4);
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch {
       setError("Network error while saving profile. Please try again.");
@@ -322,13 +321,7 @@ export function TutorRegistrationWizard() {
     }
   }
 
-  const stepLabels = [
-    "1. Personal & Area",
-    "2. Academics & Subjects",
-    "3. Timing & Bio",
-    "4. Private Docs",
-    "5. Done",
-  ];
+  const stepLabels = ["Personal details", "Teaching subjects", "Schedule & bio", "Documents", "Done"];
 
   const docSlots: {
     type: DocType;
@@ -364,42 +357,11 @@ export function TutorRegistrationWizard() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      {/* Stepper */}
-      <div className="grid grid-cols-5 gap-2 mb-8">
-        {stepLabels.map((lbl, idx) => {
-          const num = idx + 1;
-          const active = step === num;
-          const done = step > num;
-          return (
-            <div key={lbl} className="text-center">
-              <div
-                className={`h-2 rounded-full mb-1.5 ${
-                  done
-                    ? "bg-emerald-500"
-                    : active
-                    ? "bg-[#FF6B1A]"
-                    : "bg-slate-200"
-                }`}
-              />
-              <span
-                className={`text-[10px] sm:text-xs font-bold ${
-                  active
-                    ? "text-[#FF6B1A]"
-                    : done
-                    ? "text-emerald-700"
-                    : "text-slate-400"
-                }`}
-              >
-                {lbl}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <WizardProgress step={step} labels={stepLabels} />
 
       {/* Stage 2: Document Vault */}
       {step === 4 && createdTutor && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="wizard-panel rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
           <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
@@ -492,7 +454,7 @@ export function TutorRegistrationWizard() {
             <button
               type="button"
               onClick={() => setStep(5)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-7 py-3 text-sm font-bold transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-indigo hover:bg-brand-indigo-dark text-white px-7 py-3 text-sm font-bold transition"
             >
               Complete Application
               <ArrowRight className="w-4 h-4" />
@@ -503,7 +465,7 @@ export function TutorRegistrationWizard() {
 
       {/* Stage 5: Final Confirmation */}
       {step === 5 && createdTutor && (
-        <div className="rounded-3xl border border-emerald-200 bg-white p-8 shadow-sm text-center space-y-5">
+        <div className="wizard-panel rounded-3xl border border-emerald-200 bg-white p-8 shadow-sm text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-9 h-9" />
           </div>
@@ -536,7 +498,7 @@ export function TutorRegistrationWizard() {
               Message Verification Team
             </a>
             <Link
-              href="/"
+              href="/" transitionTypes={["return"]}
               className="rounded-xl border border-slate-300 px-6 py-3 text-sm font-bold text-[#171B36] hover:bg-slate-50"
             >
               Back to Home
@@ -562,10 +524,10 @@ export function TutorRegistrationWizard() {
           />
 
           {step === 1 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <div>
                 <h2 className="text-xl font-extrabold text-[#171B36]">
-                  Personal &amp; Service Area Details
+                  Your details and teaching area
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
                   Free tutor registration. Your mobile &amp; ID documents stay private.
@@ -764,7 +726,7 @@ export function TutorRegistrationWizard() {
           )}
 
           {step === 2 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <h2 className="text-xl font-extrabold text-[#171B36]">
                 Academic Background &amp; Teaching Capability
               </h2>
@@ -900,7 +862,7 @@ export function TutorRegistrationWizard() {
           )}
 
           {step === 3 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <h2 className="text-xl font-extrabold text-[#171B36]">
                 Availability, Fee Expectations &amp; Bio
               </h2>
@@ -1088,7 +1050,7 @@ export function TutorRegistrationWizard() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3 text-sm font-bold shadow transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-indigo hover:bg-brand-indigo-dark text-white px-6 py-3 text-sm font-bold shadow transition"
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />

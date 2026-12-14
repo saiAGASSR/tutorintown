@@ -26,6 +26,7 @@ import {
 } from "@/lib/constants";
 import { SearchableSelect } from "./SearchableSelect";
 import { ChipGroup } from "./ChipGroup";
+import { WizardProgress } from "./WizardProgress";
 import { OtpVerifier } from "./OtpVerifier";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { captureAndGetUtms, trackEvent } from "@/lib/analytics-client";
@@ -237,7 +238,6 @@ export function ParentRequirementWizard() {
       metadata: { form: "parent_lead", step: nextStep },
     });
     setStep(nextStep);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -345,53 +345,15 @@ export function ParentRequirementWizard() {
     }
   }
 
-  const stepTitles = [
-    "1. Academic Need",
-    "2. Location & Timing",
-    "3. Contact & OTP",
-    "4. Confirmed",
-  ];
+  const stepTitles = ["Learning needs", "Location & schedule", "Contact & OTP", "Confirmed"];
 
   return (
     <div className="max-w-3xl mx-auto">
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="grid grid-cols-4 gap-2 mb-2">
-          {stepTitles.map((title, idx) => {
-            const num = idx + 1;
-            const active = step === num;
-            const done = step > num;
-            return (
-              <div key={title} className="text-center">
-                <div
-                  className={`h-2 rounded-full mb-1.5 transition ${
-                    done
-                      ? "bg-emerald-500"
-                      : active
-                      ? "bg-[#FF6B1A]"
-                      : "bg-slate-200"
-                  }`}
-                />
-                <span
-                  className={`text-[11px] sm:text-xs font-bold ${
-                    active
-                      ? "text-[#FF6B1A]"
-                      : done
-                      ? "text-emerald-700"
-                      : "text-slate-400"
-                  }`}
-                >
-                  {title}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <WizardProgress step={step} labels={stepTitles} />
 
       {/* Step 4 Confirmation Screen */}
       {step === 4 && result ? (
-        <div className="rounded-3xl border border-emerald-200 bg-white p-8 shadow-sm text-center space-y-5">
+        <div className="wizard-panel rounded-3xl border border-emerald-200 bg-white p-8 shadow-sm text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-9 h-9" />
           </div>
@@ -438,7 +400,7 @@ export function ParentRequirementWizard() {
           </div>
 
           <div className="pt-4">
-            <Link href="/" className="text-xs font-bold text-[#3B43DC] hover:underline">
+            <Link href="/" transitionTypes={["return"]} className="text-xs font-bold text-[#3B43DC] hover:underline">
               Return to Homepage
             </Link>
           </div>
@@ -460,13 +422,13 @@ export function ParentRequirementWizard() {
 
           {/* STEP 1 */}
           {step === 1 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <div>
                 <h2 className="text-xl font-extrabold text-[#171B36]">
-                  Tell Us About the Student&apos;s Learning Need
+                  What does your child need?
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Takes less than 5 minutes. Parent contact details remain strictly private.
+                  Choose a class, school board and one or more subjects.
                 </p>
               </div>
 
@@ -553,7 +515,7 @@ export function ParentRequirementWizard() {
 
           {/* STEP 2 */}
           {step === 2 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <div>
                 <h2 className="text-xl font-extrabold text-[#171B36]">
                   Locality, Schedule &amp; Budget Preferences
@@ -759,7 +721,7 @@ export function ParentRequirementWizard() {
 
           {/* STEP 3 */}
           {step === 3 && (
-            <div className="space-y-5">
+            <div className="wizard-panel space-y-5">
               <div>
                 <h2 className="text-xl font-extrabold text-[#171B36]">
                   Parent Contact &amp; OTP Verification
@@ -986,7 +948,7 @@ export function ParentRequirementWizard() {
               <button
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3 text-sm font-bold shadow transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-indigo hover:bg-brand-indigo-dark text-white px-6 py-3 text-sm font-bold shadow transition"
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />

@@ -21,60 +21,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-fade-up-delay-1 {
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-}
-
-.animate-fade-up-delay-2 {
-  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
-}
-
-.animate-float-slow {
-  animation: floatSlow 4.5s ease-in-out infinite;
-}
-
-/* Smooth GPU-accelerated card hover scale + lift */
 .card-interactive {
   transition:
     transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
     background-color 260ms ease;
-  will-change: transform;
 }
 
 .card-interactive:hover {
-  transform: translateY(-6px) scale(1.03);
+  transform: translateY(-5px) scale(1.012);
   box-shadow: 0 22px 42px -14px rgba(23, 27, 54, 0.16);
 }
 
 .card-interactive:active {
-  transform: translateY(-2px) scale(1.01);
+  transform: translateY(-1px) scale(1.005);
 }
 
 .card-interactive-sm {
@@ -83,11 +44,10 @@ body {
     box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 220ms ease,
     background-color 220ms ease;
-  will-change: transform;
 }
 
 .card-interactive-sm:hover {
-  transform: translateY(-3px) scale(1.02);
+  transform: translateY(-3px) scale(1.01);
   box-shadow: 0 14px 28px -12px rgba(23, 27, 54, 0.14);
 }
 
@@ -111,20 +71,245 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .animate-fade-up,
-  .animate-fade-up-delay-1,
-  .animate-fade-up-delay-2,
-  .animate-float-slow {
-    animation: none;
-  }
-  .card-interactive,
-  .card-interactive-sm,
-  .btn-smooth {
-    transition: none;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
   .card-interactive:hover,
   .card-interactive-sm:hover,
   .btn-smooth:hover {
     transform: none;
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 18px; }
+}
+
+@keyframes settle {
+  from { opacity: 0; scale: 0.65; }
+  65% { scale: 1.08; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes float-cap {
+  50% { translate: 2px -10px; rotate: -4deg; }
+}
+
+@keyframes fill-step {
+  from { scale: 0 1; }
+}
+
+@keyframes drawer {
+  from { opacity: 0; translate: 0 -10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-copy > *,
+  .public-main h1 {
+    animation: rise 550ms var(--ease-out-soft) var(--delay, 0ms) backwards;
+  }
+  .hero-copy > :nth-child(2) { --delay: 65ms; }
+  .hero-copy > :nth-child(3) { --delay: 130ms; }
+  .hero-copy > :nth-child(4) { --delay: 195ms; }
+  .hero-copy > :nth-child(5) { --delay: 260ms; }
+  .hero-copy > :focus-within { animation-duration: 0s; animation-delay: 0s; }
+
+  .lesson {
+    animation: rise 700ms var(--ease-out-soft) 100ms backwards;
+  }
+  .lesson-cap {
+    animation: float-cap 2.4s ease-in-out 2;
+  }
+  .lesson-demo {
+    animation: rise 550ms var(--ease-out-soft) 350ms backwards;
+  }
+  .lesson .lesson-line,
+  .lesson .lesson-check path {
+    stroke-dasharray: 1;
+    animation: draw 950ms ease-in-out 450ms backwards;
+  }
+  .lesson .lesson-check path {
+    animation-delay: 1.8s;
+    animation-duration: 350ms;
+  }
+  .lesson :is(.lesson-point, .lesson-check) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: settle 460ms ease-out 1.3s backwards;
+  }
+  .lesson .lesson-check { animation-delay: 1.55s; }
+  /* On narrow screens the illustration sits below the introduction. */
+  @media (width < 64rem) {
+    .lesson:not(.is-playing) :is(svg *, .lesson-portrait, .lesson-chart) {
+      animation: none;
+    }
+  }
+
+  .mobile-drawer { animation: drawer 240ms var(--ease-out-soft); }
+  .wizard-panel { animation: rise 350ms var(--ease-out-soft); }
+  .step-meter { transition: background-color 250ms ease; }
+  .step-meter.is-current {
+    transform-origin: left;
+    animation: fill-step 430ms var(--ease-out-soft);
+  }
+  .wizard-panel button[aria-pressed="true"] {
+    animation: settle 260ms ease-out;
+  }
+}
+
+@keyframes fly {
+  from { offset-distance: 0%; opacity: 0; }
+  12% { opacity: 1; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes trail {
+  from { stroke-dashoffset: 1; }
+  75% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes celebrate {
+  0% { opacity: 0; }
+  12%, 50% { opacity: 1; }
+  100% { translate: 0 var(--reach, -94px); rotate: 160deg; opacity: 0; }
+}
+
+.lesson-confetti, .flight-trace { opacity: 0; }
+.paper-plane { offset-distance: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .headline-stroke {
+    stroke-dasharray: 1;
+    animation: draw 740ms ease-out 500ms backwards;
+  }
+  .lesson-disc {
+    transform: perspective(850px) rotateX(calc(var(--y, 0) * -16deg)) rotateY(calc(var(--x, 0) * 16deg));
+    transition: transform 350ms ease-out, scale 350ms ease-out;
+  }
+  .lesson-portrait {
+    translate: calc(var(--x, 0) * 18px) calc(var(--y, 0) * 18px);
+    transition: translate 350ms ease-out;
+  }
+  .paper-plane {
+    animation: fly 2.45s ease-in-out 180ms backwards;
+    filter: drop-shadow(0 6px 5px #171b3633);
+  }
+  .flight-trace {
+    stroke-dasharray: 1;
+    animation: trail 2.45s ease-in-out 180ms backwards;
+  }
+  .lesson-confetti {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: celebrate 930ms cubic-bezier(.16,.72,.35,1) 2s;
+  }
+  .flight g:nth-child(even) .lesson-confetti {
+    --reach: -60px;
+    animation-delay: 2.07s;
+  }
+  .lesson-replay svg { transition: rotate 500ms var(--ease-out-soft); }
+  .lesson-replay:hover svg { rotate: -300deg; }
+  .lesson-replay:active { scale: .92; }
+}
+
+/* Keep the open navigation usable on short landscape screens. */
+.mobile-drawer {
+  max-height: calc(100dvh - 4rem);
+}
+
+@media (width >= 64rem) {
+  .nav-item::after {
+    content: "";
+    position: absolute;
+    inset: auto 4% 5px;
+    height: 3px;
+    border-radius: 100% 50% 50% 40%;
+    background: var(--color-brand-orange);
+    transform-origin: left;
+    scale: 0 1;
+    rotate: -2deg;
+    transition: scale 280ms cubic-bezier(.2,.8,.3,1);
+  }
+
+  .nav-item:is([aria-current], :hover, :focus-visible)::after { scale: 1; }
+}
+
+:is(.site-header, .public-main, footer) :is(a, button):focus-visible {
+  outline: 3px solid #342cc7;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}
+
+.public-main :is(a, button, input, select, textarea) {
+  scroll-margin-block: 6rem;
+}
+
+.home-hero, .learning-banner {
+  background:
+    radial-gradient(ellipse 52% 100% at 83% 37%, #8682ff77, transparent),
+    linear-gradient(118deg, #252999 0%, #383ed2 49%, #4946e5);
+}
+
+.home-hero h1 {
+  font-size: clamp(1.85rem, 9.2vw, 3.75rem);
+}
+
+@media (width >= 48rem) {
+  .home-hero h1 { font-size: min(5.34vw, 4.375rem); }
+}
+
+.home-hero::before,
+.home-hero::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.home-hero::before {
+  width: min(58vw, 52rem);
+  top: -75%;
+  left: -25%;
+  box-shadow: 0 0 0 5rem #ffffff05, 0 0 0 10rem #ffffff04;
+}
+.home-hero::after {
+  width: min(36vw, 34rem);
+  right: -22%;
+  bottom: -40%;
+  box-shadow: 0 0 0 6rem #ffffff08, 0 0 0 12rem #ffffff06;
+}
+
+@keyframes gleam {
+  from { translate: -100% 0; }
+  to { translate: 100% 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-action { position: relative; overflow: hidden; }
+  .hero-action::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 34%, #fff8 51%, transparent 65%);
+    translate: -100% 0;
+    pointer-events: none;
+  }
+  .hero-action:is(:hover, :focus-visible)::before { animation: gleam 650ms ease-out; }
+  .lesson.is-playing .lesson-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: settle 520ms ease-out 490ms backwards, float-cap 3.2s ease-in-out 2;
+  }
+  .lesson.is-playing .lesson-star:nth-child(even) {
+    animation-delay: 740ms, -1.6s;
   }
 }

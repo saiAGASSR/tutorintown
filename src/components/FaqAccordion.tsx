@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { trackEvent } from "@/lib/analytics-client";
 
@@ -12,16 +12,18 @@ export interface FaqDisplayItem {
 }
 
 export function FaqAccordion({ items }: { items: FaqDisplayItem[] }) {
+  const id = useId();
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
     <div className="space-y-3">
       {items.map((item) => {
+        const panel = id + item.id;
         const isOpen = openId === item.id;
         return (
           <div
             key={item.id}
-            className={`card-interactive-sm rounded-2xl border bg-white overflow-hidden ${
+            className={`card-interactive-sm rounded-2xl border bg-white focus-within:ring-2 focus-within:ring-brand-indigo ${
               isOpen
                 ? "border-indigo-200 shadow-sm"
                 : "border-slate-200 hover:border-indigo-200"
@@ -42,24 +44,27 @@ export function FaqAccordion({ items }: { items: FaqDisplayItem[] }) {
                 }
               }}
               aria-expanded={isOpen}
-              className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors duration-200"
+              aria-controls={panel}
+              className="w-full cursor-pointer rounded-2xl px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors duration-200"
             >
-              <div>
+              <span className="grid justify-items-start gap-1.5">
                 <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#3B43DC] bg-indigo-50 px-2 py-0.5 rounded-full mr-2">
                   {item.category}
                 </span>
                 <span className="font-bold text-[#171B36] text-sm sm:text-base">
                   {item.question}
                 </span>
-              </div>
+              </span>
               <ChevronDown
-                className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ease-out ${
-                  isOpen ? "rotate-180 text-[#FF6B1A]" : ""
+                className={`size-7 p-1 rounded-full shrink-0 transition-[rotate,background-color] duration-300 ease-out ${
+                  isOpen ? "rotate-180 bg-brand-indigo text-white" : "bg-indigo-50 text-brand-indigo"
                 }`}
               />
             </button>
             <div
-              className={`grid transition-all duration-300 ease-out ${
+              id={panel}
+              aria-hidden={!isOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
                 isOpen
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0"

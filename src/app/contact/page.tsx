@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { ContactForm } from "@/components/ContactForm";
 import { BRAND, buildWhatsAppUrl } from "@/lib/constants";
@@ -13,21 +15,19 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <PublicShell>
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Contact {BRAND.name}
-          </h1>
-          <p className="mt-2 text-indigo-100 max-w-2xl">
-            Have questions before posting a requirement or completing tutor
-            verification? Reach our Hyderabad support team directly.
-          </p>
-        </div>
-      </section>
+      <LearningBanner character="teacher">
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          Contact {BRAND.name}
+        </h1>
+        <p className="mt-2 text-indigo-100 max-w-2xl">
+          Have questions before posting a requirement or completing tutor
+          verification? Reach our Hyderabad support team directly.
+        </p>
+      </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-slate-200 p-6 bg-white space-y-4">
+          <div data-reveal className="rounded-2xl border border-slate-200 p-6 bg-white space-y-4">
             <h2 className="text-lg font-extrabold text-[#171B36]">
               Direct Channels
             </h2>
@@ -83,9 +83,9 @@ export default function ContactPage() {
           </h2>
           <p className="text-sm text-slate-500 mb-6">
             Looking for a tutor right away? Use the dedicated 4-step{" "}
-            <a href="/find-a-tutor" className="text-[#FF6B1A] font-semibold underline">
+            <Link href="/find-a-tutor" className="text-[#FF6B1A] font-semibold underline">
               Find a Tutor form
-            </a>{" "}
+            </Link>{" "}
             for priority matching.
           </p>
           <ContactForm />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Star } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { BRAND } from "@/lib/constants";
 import { getPublicHomeData } from "@/lib/public-data";
@@ -18,16 +19,14 @@ export default async function TestimonialsPage() {
 
   return (
     <PublicShell>
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Parent &amp; Student Reviews
-          </h1>
-          <p className="mt-2 text-indigo-100 max-w-2xl">
-            Feedback verified after confirmed tutor placements in Hyderabad.
-          </p>
-        </div>
-      </section>
+      <LearningBanner character="student">
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          Parent &amp; Student Reviews
+        </h1>
+        <p className="mt-2 text-indigo-100 max-w-2xl">
+          Feedback verified after confirmed tutor placements in Hyderabad.
+        </p>
+      </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
         {reviews.map((r) => (

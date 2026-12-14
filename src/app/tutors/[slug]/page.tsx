@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import {
   ACADEMIC_BOARDS,
@@ -38,30 +39,28 @@ export default async function SubjectSeoPage({
 
   return (
     <PublicShell>
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold">{page.headline}</h1>
-          <p className="mt-3 text-indigo-100 max-w-2xl">{page.description}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/find-a-tutor?subject=${encodeURIComponent(page.subject)}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3.5 text-sm font-bold shadow transition"
-            >
-              Find a {page.subject} Tutor
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/become-a-tutor"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 text-white px-6 py-3.5 text-sm font-bold transition"
-            >
-              Join as {page.subject} Tutor
-            </Link>
-          </div>
+      <LearningBanner character="teacher">
+        <h1 className="text-3xl sm:text-4xl font-extrabold">{page.headline}</h1>
+        <p className="mt-3 text-indigo-100 max-w-2xl">{page.description}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href={`/find-a-tutor?subject=${encodeURIComponent(page.subject)}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3.5 text-sm font-bold shadow transition"
+          >
+            Find a {page.subject} Tutor
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/become-a-tutor"
+            className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 text-white px-6 py-3.5 text-sm font-bold transition"
+          >
+            Join as {page.subject} Tutor
+          </Link>
         </div>
-      </section>
+      </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="rounded-2xl border border-slate-200 p-6 bg-white">
+        <div data-reveal className="rounded-2xl border border-slate-200 p-6 bg-white">
           <h2 className="text-xl font-extrabold text-[#171B36] mb-3">
             Boards &amp; Grades Covered for {page.subject}
           </h2>
@@ -85,7 +84,7 @@ export default async function SubjectSeoPage({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 p-6 bg-[#FFF4E8]">
+        <div data-reveal className="rounded-2xl border border-slate-200 p-6 bg-[#FFF4E8]">
           <h2 className="text-xl font-extrabold text-[#171B36] mb-3">
             Hyderabad Localities for {page.subject} Tuition
           </h2>

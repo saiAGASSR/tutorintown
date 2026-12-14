@@ -217,6 +217,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
         <div>
           <Link
             href="/admin/leads"
+            transitionTypes={["return"]}
             className="inline-flex items-center gap-1 text-xs font-bold text-[#3B43DC] hover:underline mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Leads

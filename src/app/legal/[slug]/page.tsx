@@ -119,6 +119,7 @@ export default async function LegalPage({
         {doc.sections.map((sec) => (
           <div
             key={sec.heading}
+            data-reveal
             className="rounded-2xl border border-slate-200 bg-white p-6"
           >
             <h2 className="text-lg font-extrabold text-[#171B36] mb-2">

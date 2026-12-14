@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { ACADEMIC_BOARDS, BRAND, HYDERABAD_LOCALITIES, SUBJECT_OPTIONS } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
@@ -83,42 +84,40 @@ export default async function LocalityDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
       />
 
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-4">
-            <MapPin className="w-3.5 h-3.5 text-[#FF9D66]" />
-            {area.zone} • {area.city}
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Verified Home Tuition in {area.locality}, {area.city}
-          </h1>
-          <p className="mt-3 text-indigo-100 max-w-2xl leading-relaxed">
-            Looking for a reliable 1-on-1 home or online tutor in{" "}
-            {area.locality} ({area.pincodes.join(", ") || area.city})?{" "}
-            {BRAND.name} manually vets tutor IDs and qualifications before
-            shortlisting matches for your family.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/find-a-tutor?locality=${encodeURIComponent(area.locality)}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3.5 text-sm font-bold shadow transition"
-            >
-              Find a Tutor in {area.locality}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/become-a-tutor"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 text-white px-6 py-3.5 text-sm font-bold transition"
-            >
-              Teach in {area.locality}
-            </Link>
-          </div>
+      <LearningBanner character="student">
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-4">
+          <MapPin className="w-3.5 h-3.5 text-[#FF9D66]" />
+          {area.zone} • {area.city}
         </div>
-      </section>
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          Verified Home Tuition in {area.locality}, {area.city}
+        </h1>
+        <p className="mt-3 text-indigo-100 max-w-2xl leading-relaxed">
+          Looking for a reliable 1-on-1 home or online tutor in{" "}
+          {area.locality} ({area.pincodes.join(", ") || area.city})?{" "}
+          {BRAND.name} manually vets tutor IDs and qualifications before
+          shortlisting matches for your family.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href={`/find-a-tutor?locality=${encodeURIComponent(area.locality)}`}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-3.5 text-sm font-bold shadow transition"
+          >
+            Find a Tutor in {area.locality}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/become-a-tutor"
+            className="inline-flex items-center gap-2 rounded-xl bg-white/15 hover:bg-white/25 text-white px-6 py-3.5 text-sm font-bold transition"
+          >
+            Teach in {area.locality}
+          </Link>
+        </div>
+      </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-2xl border border-slate-200 p-6 bg-white">
+          <div data-reveal className="rounded-2xl border border-slate-200 p-6 bg-white">
             <h2 className="text-xl font-extrabold text-[#171B36] mb-3">
               Why {area.locality} Parents Choose {BRAND.name}
             </h2>
@@ -152,7 +151,7 @@ export default async function LocalityDetailPage({
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 p-6 bg-white">
+          <div data-reveal className="rounded-2xl border border-slate-200 p-6 bg-white">
             <h2 className="text-lg font-extrabold text-[#171B36] mb-3">
               Subjects Available in {area.locality}
             </h2>
@@ -171,7 +170,7 @@ export default async function LocalityDetailPage({
         </div>
 
         <div className="lg:col-span-5">
-          <div className="rounded-2xl bg-[#FFF4E8] border border-orange-200/80 p-6">
+          <div data-reveal className="rounded-2xl bg-[#FFF4E8] border border-orange-200/80 p-6">
             <h3 className="text-lg font-extrabold text-[#171B36] mb-2">
               Request Shortlisted Tutors in {area.locality}
             </h3>

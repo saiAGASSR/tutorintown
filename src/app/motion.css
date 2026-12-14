@@ -1,0 +1,477 @@
+/* Keep the header and chat shortcut above the moving page snapshots. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes turn-page {
+  from { transform: translateX(var(--from)) skewX(var(--slant)); }
+  to { transform: translateX(0) skewX(0); }
+}
+
+@keyframes recede {
+  to { translate: var(--away); opacity: .5; }
+}
+
+@keyframes slide-panel {
+  from { translate: var(--from); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header { view-transition-name: site-header; }
+  .chat-link { view-transition-name: chat-link; }
+  ::view-transition-group(site-header),
+  ::view-transition-group(chat-link) {
+    z-index: 10;
+    animation: none;
+  }
+  ::view-transition-old(site-header),
+  ::view-transition-old(chat-link) {
+    display: none;
+  }
+  ::view-transition-new(site-header),
+  ::view-transition-new(chat-link) {
+    animation: none;
+  }
+
+  ::view-transition-group(.page-in),
+  ::view-transition-group(.page-back),
+  ::view-transition-group(.workspace-in),
+  ::view-transition-group(.workspace-back) {
+    animation: none;
+  }
+
+  ::view-transition-old(.page-in),
+  ::view-transition-old(.page-back),
+  ::view-transition-old(.workspace-in),
+  ::view-transition-old(.workspace-back) {
+    --away: -12vw;
+    animation: recede 380ms ease-out both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(.page-back),
+  ::view-transition-old(.workspace-back) {
+    --away: 12vw;
+  }
+
+  ::view-transition-new(.page-in),
+  ::view-transition-new(.page-back) {
+    --from: calc(115vw + 13vh);
+    --slant: -5deg;
+    --edge: -1.5vw;
+    transform-origin: center top;
+    box-shadow:
+      var(--edge) 0 #ffefe3,
+      calc(var(--edge) * 3) 0 #ff6b1a,
+      calc(var(--edge) * 7) 0 #3b43dc;
+    animation: turn-page 450ms cubic-bezier(.65, 0, .13, 1) both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(.page-back) {
+    --from: calc(-115vw - 13vh);
+    --slant: 5deg;
+    --edge: 1.5vw;
+  }
+
+  ::view-transition-new(.workspace-in),
+  ::view-transition-new(.workspace-back) {
+    --from: 44px;
+    animation: slide-panel 300ms var(--ease-out-soft) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(.workspace-back) { --from: -44px; }
+}
+
+/* Scroll progress is compositor-driven and responds to changing page heights. */
+@keyframes read-page {
+  from { translate: -100% 0; }
+  to { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-ink {
+      position: fixed;
+      z-index: 60;
+      inset: 0 0 auto;
+      height: 4px;
+      pointer-events: none;
+      translate: -100% 0;
+      background: linear-gradient(90deg, #3b43dc, #9883ff 55%, #ff6b1a 95%);
+      animation: read-page linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .scroll-ink::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 20px;
+      height: 100%;
+      background: #ff974c;
+      box-shadow: 0 0 9px #ff6b1a;
+    }
+  }
+}
+
+/* Cards fan out, smaller lists slide, and icons land just after their cards. */
+@keyframes deal {
+  from { opacity: 0; translate: 0 36px; scale: .94; rotate: var(--angle); }
+  66% { opacity: 1; translate: 0 -5px; scale: 1.012; rotate: 0deg; }
+}
+
+@keyframes tuck {
+  from { opacity: 0; translate: var(--side) 14px; scale: .96; }
+}
+
+@keyframes stamp {
+  from { scale: .2; rotate: -40deg; }
+  65% { scale: 1.16; rotate: 8deg; }
+}
+
+@keyframes uncover {
+  from { clip-path: inset(0 100% 0 0); translate: 0 12px; }
+  to { clip-path: inset(-10% -5%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-revealed {
+    --angle: -3deg;
+    --side: -14px;
+  }
+  .is-revealed:nth-child(even) {
+    --angle: 3deg;
+    --side: 14px;
+  }
+  .card-interactive.is-revealed {
+    animation: deal 535ms cubic-bezier(.2,.76,.28,1) var(--delay) backwards;
+  }
+  .card-interactive.is-revealed [data-stamp] {
+    animation: stamp 475ms ease-out calc(var(--delay) + 170ms) backwards;
+  }
+  .card-interactive-sm.is-revealed,
+  [data-reveal].is-revealed {
+    animation: tuck 410ms var(--ease-out-soft) var(--delay) backwards;
+  }
+  h2.is-revealed {
+    animation: uncover 535ms var(--ease-out-soft) backwards;
+  }
+  footer .is-revealed {
+    animation: deal 600ms ease-out var(--delay) backwards;
+    --angle: 0deg;
+  }
+  .chart-visible {
+    animation: fill-step 540ms var(--ease-out-soft) backwards;
+    transform-origin: left bottom;
+  }
+  .chart-visible.chart-height { animation-name: chart-rise; }
+}
+
+.public-main > section:first-of-type:not(.home-hero),
+.closing-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.public-main > section:first-of-type:not(.home-hero)::before,
+.public-main > section:first-of-type:not(.home-hero)::after,
+.closing-banner::before,
+.closing-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(260px, 30vw, 480px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.public-main > section:first-of-type:not(.home-hero)::before,
+.closing-banner::before {
+  right: -6%;
+  top: -48%;
+  border: 2px dashed #ffffff36;
+  background: radial-gradient(circle at 16% 14%, #ffb888 0 7px, transparent 8px),
+    radial-gradient(circle at 12% 73%, #ffffff80 0 4px, transparent 5px);
+  box-shadow: inset 0 0 0 44px #ffffff0b, 0 0 0 50px #ffffff08;
+}
+
+.public-main > section:first-of-type:not(.home-hero)::after,
+.closing-banner::after {
+  bottom: -75%;
+  left: -12%;
+  background: #ffffff0e;
+  border: 1px solid #ffffff1f;
+}
+
+.process-plane { offset-distance: 100%; }
+/* On phones the plane travels down the steps. Translate a full-height layer
+   so the marker stays aligned even when step text wraps differently. */
+.journey-track {
+  width: 3px;
+  background: repeating-linear-gradient(#c7d2fe 0 7px, transparent 7px 14px);
+}
+.journey-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand-indigo);
+  transform-origin: top;
+}
+.journey-marker {
+  height: 100%;
+  translate: 0 100%;
+  filter: drop-shadow(0 2px 3px #171b3626);
+}
+@keyframes trace-steps {
+  from { scale: 1 0; }
+  to { scale: 1; }
+}
+@keyframes fly-down {
+  from { translate: 0 0; }
+  to { translate: 0 100%; }
+}
+
+
+@keyframes orbit {
+  to { rotate: 85deg; translate: -4vw 15%; }
+}
+@keyframes drift {
+  to { transform: translateY(18%) scale(1.18); }
+}
+@keyframes bank {
+  to { translate: 0 14%; rotate: 6deg; scale: .9; }
+}
+@keyframes advance {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes expand {
+  from { scale: .25; rotate: -90deg; }
+  to { scale: 1.35; rotate: 25deg; }
+}
+@keyframes chart-rise {
+  from { scale: 1 0; }
+}
+
+/* The timeline belongs to the stationary section, so the moving layers don't
+   change their own scroll range. Browsers without timelines keep the final art. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .public-main > section:first-of-type {
+      view-timeline: --banner block;
+    }
+    .public-main > section:first-of-type:not(.home-hero)::before,
+    .public-main > section:first-of-type:not(.home-hero)::after,
+    .home-hero::before,
+    .home-hero::after,
+    .lesson-stage > .lesson-art {
+      animation: drift linear both;
+      animation-timeline: --banner;
+      animation-range: exit 0% exit 100%;
+    }
+    .public-main > section:first-of-type:not(.home-hero)::before { animation-name: orbit; }
+    .lesson-stage > .lesson-art { animation-name: bank; }
+
+    .process-flight { view-timeline: --journey block; }
+    .process-line, .process-plane {
+      stroke-dasharray: 1;
+      animation: draw linear both;
+      animation-timeline: --journey;
+      animation-range: cover 4% cover 58%;
+    }
+    .process-plane {
+      stroke-dasharray: none;
+      animation-name: advance;
+    }
+
+    .journey-track::before, .journey-marker {
+      animation: trace-steps linear both;
+      animation-timeline: --journey;
+      animation-range: cover 15% cover 81%;
+    }
+    .journey-marker { animation-name: fly-down; }
+
+    .closing-banner { view-timeline: --closing block; }
+    .closing-banner::before, .closing-banner::after {
+      animation: expand linear both;
+      animation-timeline: --closing;
+      animation-range: entry 0% cover 50%;
+    }
+
+    .admin-main .rounded-2xl.bg-white:not(:focus-within) {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90px;
+    }
+  }
+}
+
+/* Keep the characters and the moving props on independent depth planes. */
+.lesson-disc {
+  background: radial-gradient(circle at 62% 44%, #fffefa, #ffebca 59%, #ffd28d);
+}
+.lesson-portrait {
+  position: absolute;
+  width: 100%;
+  top: 4%;
+}
+.lesson-chart {
+  position: absolute;
+  top: 1%;
+  left: 54%;
+  width: 25%;
+  rotate: 7deg;
+  overflow: visible;
+  filter: drop-shadow(0 8px 12px #171b3626);
+}
+
+.banner-inner {
+  max-width: 80rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(12rem, 24vw, 18rem);
+  align-items: center;
+  gap: 3rem;
+  padding-right: max(3rem, 6%);
+}
+.banner-copy { padding-block: 2.75rem; }
+.character {
+  position: relative;
+  width: 100%;
+  align-self: end;
+  margin-top: 1.5rem;
+  pointer-events: none;
+}
+.character-layer { position: relative; }
+.character .portrait-cels {
+  width: 100%;
+  position: relative;
+  translate: 0 5%;
+}
+.character-layer::before {
+  content: "";
+  position: absolute;
+  inset: 17% 0 -17%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #a8adff, #747bff);
+  box-shadow: 0 0 0 9px #ffffff26, 0 0 0 19px #ffffff0a;
+}
+.character-student .character-layer::before {
+  background: linear-gradient(145deg, #ffe9bf, #ffb681);
+}
+.idea {
+  position: absolute;
+  width: 32%;
+  aspect-ratio: 1;
+  left: 2%;
+  top: -2%;
+}
+.character-student .idea { left: -26%; top: 10%; }
+.idea-icon {
+  position: absolute;
+  inset: 25%;
+  width: 50%;
+  height: 50%;
+  color: #ffce56;
+  fill: #ff8f2b;
+  rotate: -12deg;
+}
+.idea-rays { position: absolute; inset: 0; width: 100%; overflow: visible; }
+.idea-spark { opacity: 0; }
+@media (width < 48rem) {
+  .banner-inner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0;
+    padding-inline: 1rem;
+    text-align: center;
+  }
+  .banner-copy { padding-block: 1.75rem 0; }
+  .banner-copy > .flex { justify-content: center; }
+  .character { width: 8.75rem; margin-top: 1rem; }
+}
+
+@keyframes meet-class {
+  from { opacity: 0; transform: translateY(60%) scale(.78); }
+  64% { opacity: 1; transform: translateY(-2%) scale(1.025); }
+  to { transform: none; }
+}
+@keyframes twinkle {
+  from { scale: 0; opacity: 0; }
+  44% { scale: 1.2; opacity: 1; }
+  72% { scale: .92; }
+}
+@keyframes chalk {
+  from { opacity: 0; transform: translateY(25px) rotate(-15deg); }
+}
+@keyframes leave-class {
+  to { translate: 0 25%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-portrait, .learning-banner .character-layer {
+    transform-origin: center bottom;
+    animation: meet-class 740ms var(--ease-out-soft) 150ms backwards;
+  }
+  .lesson-chart {
+    animation: chalk 550ms var(--ease-out-soft) 360ms backwards;
+    translate: calc(var(--x, 0) * 32px) calc(var(--y, 0) * 32px);
+    transition: translate 320ms ease-out;
+  }
+  .idea-icon { animation: twinkle 650ms ease-out var(--pop-delay, 620ms) backwards; }
+  .idea-rays { animation: twinkle 650ms ease-out var(--ray-delay, 820ms) backwards; }
+  .idea:has(.idea-spark) { --pop-delay: 0ms; --ray-delay: 120ms; }
+  .idea-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: celebrate 760ms ease-out;
+  }
+  .idea-rays g:nth-child(odd) .idea-spark { --reach: -55px; animation-delay: 100ms; }
+  .idea:is(:hover, :focus-within) .idea-icon {
+    rotate: 12deg;
+    scale: 1.13;
+    filter: drop-shadow(0 0 9px #ffe76c);
+  }
+  .idea-icon { transition: rotate 380ms var(--ease-out-soft), scale 380ms var(--ease-out-soft); }
+
+  @supports (animation-timeline: view()) {
+    .learning-banner .character {
+      animation: leave-class linear both;
+      animation-timeline: --banner;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* Keep the first fields in view on the signup pages. */
+.compact-banner .banner-inner {
+  max-width: 64rem;
+  grid-template-columns: minmax(0, 1fr) clamp(6rem, 27vw, 12rem);
+  padding-right: 1.5rem;
+  text-align: left;
+  gap: clamp(1.5rem, 7vw, 5rem);
+}
+.compact-banner .banner-copy { padding-block: clamp(1.5rem, 5vw, 2.5rem); }
+.compact-banner .character { width: 100%; }
+.compact-banner .idea button { min-width: 44px; min-height: 44px; }
+
+@media (width < 48rem) {
+  .public-main > section.compact-banner:first-of-type::before { right: -36%; }
+  .compact-banner .character-student .idea { left: -18%; top: -6%; }
+
+  body:has(:is(input, select, textarea):focus) .chat-link {
+    visibility: hidden;
+    opacity: 0;
+  }
+}

@@ -109,6 +109,7 @@ export async function getPublicHomeData() {
     const [areas, reviews, faqs] = await Promise.all([
       prisma.serviceArea.findMany({
         where: { isActive: true, citySlug: "hyderabad" },
+        select: { slug: true, zone: true, locality: true, pincodes: true },
         orderBy: { locality: "asc" },
       }),
       prisma.review.findMany({
@@ -123,7 +124,7 @@ export async function getPublicHomeData() {
     ]);
 
     return {
-      areas: (areas.length > 0 ? areas : FALLBACK_AREAS) as PublicAreaItem[],
+      areas: areas.length > 0 ? areas : FALLBACK_AREAS,
       reviews: reviews.length > 0 ? reviews : FALLBACK_REVIEWS,
       faqs: faqs.length > 0 ? faqs : FALLBACK_FAQS,
     };

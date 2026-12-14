@@ -1,96 +1,94 @@
+import { LessonStage } from "./LessonStage";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowRight, CalendarCheck, GraduationCap } from "lucide-react";
+
+const flight = "M-55 328 C100 455 495 448 485 215 C481 116 402 156 437 209 C483 266 524 106 460 30";
+
+export function PaperPlane() {
+  return (
+    <g className="plane-wings">
+      <path d="M36 0L-30 24L-18 1L-30 -22Z" fill="#FF853E" stroke="white" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M32 0L-18 1L-28 -19Z" fill="#FFD39E" />
+      <path d="M32 0L-18 1L-15 14Z" fill="#C4460C" />
+    </g>
+  );
+}
+
+function FlightEffects() {
+  return (
+    <svg viewBox="0 0 480 480" aria-hidden="true"
+      className="flight pointer-events-none absolute inset-0 size-full overflow-visible">
+      <defs>
+        <mask id="flight-trace" maskUnits="userSpaceOnUse" x="-80" y="-30" width="640" height="540">
+          <path className="flight-trace" d={flight} pathLength="1" fill="none" stroke="white" strokeWidth="10" />
+        </mask>
+      </defs>
+      <path d={flight} fill="none" stroke="#94B1FF" strokeWidth="3" strokeLinecap="round"
+        strokeDasharray="5 9" mask="url(#flight-trace)" />
+      <g className="paper-plane" style={{ offsetPath: 'path("' + flight + '")' }}>
+        <PaperPlane />
+      </g>
+      {Array.from({ length: 24 }, (_, i) => (
+        <g key={i} transform={"translate(351 85) rotate(" + i * 15 + ")"}>
+          <rect className="lesson-confetti" x="-3" y="-36" width="6" height={i % 2 ? 13 : 7}
+            rx="3" fill={["#FF6B1A", "#25C997", "#FFBA32", "#6872FF"][i % 4]} />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 export function HeroVisual() {
   return (
-    <div className="relative mx-auto max-w-md lg:max-w-lg animate-fade-up-delay-1">
-      {/* Graduation Cap Floating Accent */}
-      <div className="hidden sm:flex absolute -top-4 left-4 z-20 w-14 h-14 rounded-2xl bg-[#1D2B8F] border border-white/25 text-[#FF6B1A] items-center justify-center shadow-xl -rotate-12 animate-float-slow">
-        <GraduationCap className="w-8 h-8" />
+    <div className="lesson relative mx-auto w-[83%] max-w-[25rem] md:w-[95%] lg:max-w-[30rem]">
+      <svg className="lesson-sketches absolute inset-0 w-full overflow-visible pointer-events-none"
+        viewBox="0 0 480 480" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <ellipse cx="240" cy="240" rx="274" ry="224" transform="rotate(-32 240 240)"
+          stroke="white" strokeOpacity=".35" strokeDasharray="4 9" strokeWidth="2" />
+        <g strokeWidth="3.5">
+          <path className="lesson-star" d="M8 100Q8 119 25 122Q7 123 5 143Q5 124 -12 121Q5 119 8 100Z"
+            stroke="#ffda78" fill="#ffda78" />
+          <path className="lesson-star" d="M478 338Q481 351 493 352Q480 356 481 370Q477 356 465 355Q478 352 478 338Z"
+            stroke="#ffefc6" />
+          <path className="lesson-star" d="M197 -23L195 -6M187 -16L205 -13" stroke="#afbaff" />
+          <path className="lesson-star" d="M-29 254L-20 272M-33 267L-15 259" stroke="#c8ceff" />
+        </g>
+      </svg>
+
+      <div className="flex absolute top-[1%] left-[7%] z-20 size-11 lg:size-14 rounded-2xl bg-[#25299f] border border-white/25 text-[#ffbf68] items-center justify-center shadow-xl -rotate-12 lesson-cap">
+        <GraduationCap className="size-7 lg:size-8" />
       </div>
 
-      {/* Circular Focal Composition matching reference screenshot */}
-      <div className="group relative aspect-square rounded-full bg-gradient-to-br from-white/95 to-indigo-50 p-5 shadow-2xl border-8 border-white/20 flex items-center justify-center overflow-hidden transition-transform duration-500 ease-out hover:scale-[1.02]">
-        <svg
-          viewBox="0 0 400 400"
-          className="w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-          role="img"
-          aria-label="Tutor mentoring student at home with laptop and books"
-        >
-          <defs>
-            <linearGradient id="bgDisc" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#EEF2FF" />
-              <stop offset="100%" stopColor="#FFF4E8" />
-            </linearGradient>
-          </defs>
-          <circle cx="200" cy="200" r="192" fill="url(#bgDisc)" />
-          {/* Study Desk */}
-          <rect x="48" y="275" width="304" height="18" rx="9" fill="#3B43DC" />
-          <rect x="75" y="293" width="250" height="65" rx="6" fill="#E0E7FF" />
-          {/* Laptop */}
-          <path d="M135 202 H255 L265 275 H125 Z" fill="#171B36" />
-          <rect x="143" y="210" width="104" height="58" rx="4" fill="#FFFFFF" />
-          <rect x="153" y="220" width="52" height="8" rx="4" fill="#3B43DC" />
-          <rect x="153" y="234" width="84" height="6" rx="3" fill="#CBD5E1" />
-          <rect x="153" y="246" width="66" height="6" rx="3" fill="#CBD5E1" />
-          <circle cx="228" cy="245" r="11" fill="#FF6B1A" />
-          {/* Tutor Figure (left) */}
-          <circle cx="122" cy="145" r="28" fill="#FDBA74" />
-          <path
-            d="M95 142 C96 116, 148 116, 149 142 C142 130, 102 130, 95 142 Z"
-            fill="#1E293B"
-          />
-          <path d="M78 275 C78 214, 166 214, 166 275 Z" fill="#3B43DC" />
-          {/* Student Figure (right) */}
-          <circle cx="278" cy="154" r="25" fill="#FED7AA" />
-          <path
-            d="M253 150 C255 126, 301 126, 303 150 C294 139, 261 139, 253 150 Z"
-            fill="#0F172A"
-          />
-          <path d="M236 275 C236 220, 320 220, 320 275 Z" fill="#FF6B1A" />
-          {/* Floating Check Badges */}
-          <circle cx="200" cy="116" r="24" fill="#FFFFFF" />
-          <path
-            d="M190 116 L197 123 L211 108"
-            fill="none"
-            stroke="#16A34A"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Books stack */}
-          <rect x="292" y="254" width="46" height="10" rx="3" fill="#3B43DC" />
-          <rect x="296" y="264" width="42" height="11" rx="3" fill="#FF6B1A" />
+      <LessonStage>
+        <svg className="lesson-chart" viewBox="0 0 166 110" aria-hidden="true">
+          <g strokeLinecap="round" strokeLinejoin="round" transform="translate(-122 -38)">
+            <rect x="126" y="42" width="148" height="98" rx="16" fill="white" />
+            <path d="M148 64V119H252" fill="none" stroke="#CBD5E1" strokeWidth="4" />
+            <path className="lesson-line" pathLength="1" d="M158 106L182 85L203 97L235 65"
+              stroke="#3B43DC" strokeWidth="6" fill="none" />
+            <circle className="lesson-point" cx="235" cy="65" r="7" fill="#FF6B1A" />
+            <g className="lesson-check">
+              <circle cx="265" cy="120" r="23" fill="#16A34A" stroke="white" strokeWidth="5" />
+              <path pathLength="1" d="M255 120L262 127L275 113" fill="none" stroke="white" strokeWidth="5" />
+            </g>
+          </g>
         </svg>
-      </div>
+        <FlightEffects />
+      </LessonStage>
 
-      {/* Floating Card overlapping bottom-left (mirrors reference screenshot) */}
-      <div className="card-interactive relative sm:absolute sm:-bottom-4 sm:-left-6 mt-4 sm:mt-0 z-20 bg-white rounded-2xl p-4 shadow-2xl border border-slate-100 max-w-[235px]">
-        <div className="flex items-center gap-2.5 mb-2">
-          <span className="w-9 h-9 rounded-full bg-[#FFF4E8] text-[#FF6B1A] flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </span>
-          <div>
-            <p className="text-sm font-extrabold text-[#171B36] leading-tight">
-              Book Free Demo
-            </p>
-            <p className="text-[11px] text-slate-500 font-medium">
-              24h Verified Match SLA
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold mb-3">
-          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-          ID &amp; Degree Checked Tutors
-        </div>
-        <Link
-          href="/find-a-tutor"
-          className="group/btn btn-smooth inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-3.5 py-2 text-xs font-bold"
-        >
-          Post Requirement
-          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-        </Link>
-      </div>
+      <Link
+        href="/find-a-tutor"
+        className="lesson-demo group btn-smooth absolute -bottom-1 -left-3 sm:-left-4 lg:-left-10 z-20 flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 lg:px-4 lg:py-3.5 text-brand-ink shadow-[0_12px_30px_#15195936]"
+      >
+        <span className="size-8 sm:size-9 lg:size-11 rounded-full bg-emerald-50 text-emerald-700 grid place-items-center">
+          <CalendarCheck className="size-5 lg:size-6" />
+        </span>
+        <span className="text-left">
+          <span className="block max-[380px]:text-xs text-sm lg:text-base font-extrabold">Book a free demo</span>
+          <span className="block max-[380px]:hidden mt-0.5 text-xs text-slate-600">Meet your tutor</span>
+        </span>
+        <ArrowRight className="max-[425px]:hidden size-4 ml-1 text-brand-indigo transition-transform group-hover:translate-x-1" />
+      </Link>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Home, Laptop } from "lucide-react";
+import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { ACADEMIC_BOARDS, BRAND, CLASS_GRADES } from "@/lib/constants";
 
@@ -64,18 +65,16 @@ const MODES = [
 export default function ServicesPage() {
   return (
     <PublicShell>
-      <section className="bg-gradient-to-br from-[#2B33BA] to-[#3B43DC] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Tuition Services &amp; Learning Modes
-          </h1>
-          <p className="mt-3 text-indigo-100 max-w-2xl">
-            Whether your child thrives best at home, at a nearby tutor&apos;s
-            place, or online, {BRAND.name} curates verified educators around
-            your exact syllabus and schedule.
-          </p>
-        </div>
-      </section>
+      <LearningBanner character="teacher">
+        <h1 className="text-3xl sm:text-4xl font-extrabold">
+          Tuition Services &amp; Learning Modes
+        </h1>
+        <p className="mt-3 text-indigo-100 max-w-2xl">
+          Whether your child thrives best at home, at a nearby tutor&apos;s
+          place, or online, {BRAND.name} curates verified educators around
+          your exact syllabus and schedule.
+        </p>
+      </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         {MODES.map((m) => {
@@ -87,7 +86,7 @@ export default function ServicesPage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#FFF4E8] text-[#FF6B1A] flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6">
+                  <div data-stamp className="w-12 h-12 rounded-2xl bg-[#FFF4E8] text-[#FF6B1A] flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6">
                     <Icon className="w-6 h-6" />
                   </div>
                   <span className="text-xs font-bold bg-indigo-50 text-[#3B43DC] px-3 py-1 rounded-full">
@@ -123,7 +122,7 @@ export default function ServicesPage() {
 
       <section className="bg-[#FFF4E8] py-12 border-t border-orange-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-white rounded-2xl p-6 border border-orange-100">
+          <div data-reveal className="bg-white rounded-2xl p-6 border border-orange-100">
             <h3 className="text-lg font-extrabold text-[#171B36] mb-3">
               Supported Classes &amp; Levels
             </h3>
@@ -138,7 +137,7 @@ export default function ServicesPage() {
               ))}
             </div>
           </div>
-          <div className="bg-white rounded-2xl p-6 border border-orange-100">
+          <div data-reveal className="bg-white rounded-2xl p-6 border border-orange-100">
             <h3 className="text-lg font-extrabold text-[#171B36] mb-3">
               Supported Boards &amp; Tracks
             </h3>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   BarChart3,
@@ -123,6 +123,7 @@ function pct(part: number, whole: number): number {
 }
 
 export function AnalyticsDashboardClient() {
+  const dashboard = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState<RangeOption>("7d");
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -150,6 +151,23 @@ export function AnalyticsDashboardClient() {
     loadAnalytics(range);
   }, [range]);
 
+  // A bar should finish at its measured value even if scrolling stops.
+  useEffect(() => {
+    if (!data || !dashboard.current || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        target.classList.add("chart-visible");
+      }
+    });
+    for (const bar of dashboard.current.querySelectorAll(".chart-width, .chart-height")) {
+      observer.observe(bar);
+    }
+    return () => observer.disconnect();
+  }, [data]);
+
   const ranges: { key: RangeOption; label: string }[] = [
     { key: "today", label: "Today" },
     { key: "7d", label: "Last 7 Days" },
@@ -162,7 +180,7 @@ export function AnalyticsDashboardClient() {
     : 1;
 
   return (
-    <div className="space-y-6">
+    <div ref={dashboard} className="space-y-6">
       {/* Header & Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -385,13 +403,13 @@ export function AnalyticsDashboardClient() {
                         <div
                           title={`${d.date}: ${d.pageViews} page views`}
                           style={{ height: `${viewH}%` }}
-                          className="flex-1 rounded-t-md bg-[#3B43DC]"
+                          className="chart-height flex-1 rounded-t-md bg-[#3B43DC]"
                         />
                         {convH > 0 && (
                           <div
                             title={`${d.date}: ${d.conversions} submissions`}
                             style={{ height: `${convH}%` }}
-                            className="w-2.5 rounded-t-md bg-[#FF6B1A]"
+                            className="chart-height w-2.5 rounded-t-md bg-[#FF6B1A]"
                           />
                         )}
                       </div>
@@ -445,7 +463,7 @@ export function AnalyticsDashboardClient() {
                       <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                         <div
                           style={{ width: `${p}%` }}
-                          className="h-full rounded-full bg-[#3B43DC]"
+                          className="chart-width h-full rounded-full bg-[#3B43DC]"
                         />
                       </div>
                     </div>
@@ -491,7 +509,7 @@ export function AnalyticsDashboardClient() {
                       <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                         <div
                           style={{ width: `${p}%` }}
-                          className="h-full rounded-full bg-[#FF6B1A]"
+                          className="chart-width h-full rounded-full bg-[#FF6B1A]"
                         />
                       </div>
                     </div>
@@ -537,7 +555,7 @@ export function AnalyticsDashboardClient() {
                           <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div
                               style={{ width: `${p.avgScrollPct}%` }}
-                              className="h-full bg-emerald-500"
+                              className="chart-width h-full bg-emerald-500"
                             />
                           </div>
                           <span>{p.avgScrollPct}%</span>

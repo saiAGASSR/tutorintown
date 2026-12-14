@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import "./motion.css";
+import "./characters.css";
 import { BRAND } from "@/lib/constants";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { GoogleAnalyticsScripts } from "@/components/GoogleAnalyticsScripts";
@@ -48,13 +50,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={jakarta.variable}>
       <body className="min-h-screen flex flex-col bg-white text-[#171B36]">
         <GoogleAnalyticsScripts />
         <Suspense fallback={null}>
           <AnalyticsTracker />
         </Suspense>
         {children}
+        <div aria-hidden="true" className="scroll-ink" />
       </body>
     </html>
   );

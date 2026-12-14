@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MotionPage } from "@/components/MotionPage";
 import Link from "next/link";
 import { GraduationCap, Lock } from "lucide-react";
 import { BRAND } from "@/lib/constants";
@@ -39,10 +40,10 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#171B36] via-[#2B33BA] to-[#3B43DC] flex items-center justify-center p-4">
+    <MotionPage admin className="min-h-screen bg-gradient-to-br from-[#171B36] via-[#2B33BA] to-[#3B43DC] flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl space-y-6">
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 mb-3">
+          <Link href="/" transitionTypes={["return"]} className="inline-flex items-center gap-2 mb-3">
             <span className="w-10 h-10 rounded-xl bg-[#FF6B1A] text-white flex items-center justify-center">
               <GraduationCap className="w-6 h-6" />
             </span>
@@ -103,11 +104,11 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="text-center">
-          <Link href="/" className="text-xs font-semibold text-slate-500 hover:text-[#3B43DC]">
+          <Link href="/" transitionTypes={["return"]} className="text-xs font-semibold text-slate-500 hover:text-[#3B43DC]">
             ← Back to Public Website
           </Link>
         </div>
       </div>
-    </div>
+    </MotionPage>
   );
 }
