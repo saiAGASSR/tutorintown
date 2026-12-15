@@ -5,7 +5,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Heart, Star } from "lucide-react";
 import { Gaze } from "./Gaze";
 import { IdeaSpark } from "./IdeaSpark";
-import { useDialogue, type Speaker } from "./CharacterDialogue";
+import { useDialogue } from "./CharacterDialogue";
+import type { Speaker } from "./dialogueLines";
 
 type Portrait = "lesson" | "student" | "teacher";
 
@@ -80,7 +81,7 @@ export function Greeting({ character, badge = false }: {
   badge?: boolean;
 }) {
   const [take, setTake] = useState(0);
-  const { bubble, say } = useDialogue(badge ? (character === "teacher" ? "classTeacher" : "classStudent") : character);
+  const { bubble, say } = useDialogue(badge ? "classmates" : character, badge ? character : undefined);
   return (
     <CharacterMotion className={`${badge ? "classmate" : "character"} character-${character}`}>
       <div className="character-layer">
@@ -205,7 +206,8 @@ export function PortraitLayers({ portrait, onSay }: { portrait: Portrait; onSay:
           </>
         )}
         {faces.map(({ eyes, smile }, i) => (
-          <g key={i} className={i ? "pupil-face" : "lead-face"}>
+          <g key={i} className={i ? "pupil-face" : "lead-face"}
+            data-face={portrait === "lesson" ? (i ? "student" : "teacher") : portrait}>
             <Gaze face={portrait === "lesson" ? (i ? "lessonStudent" : "lessonTeacher") : portrait} />
             {eyes.map((eye, j) => (
               <g key={j} className="eyelids">{overlay("blink" + i + j, [eye])}</g>

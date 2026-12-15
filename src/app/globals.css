@@ -95,8 +95,12 @@ body {
   from { stroke-dashoffset: 1; }
 }
 
-@keyframes float-cap {
+@keyframes float-book {
   50% { translate: 2px -10px; rotate: -4deg; }
+}
+
+@keyframes turn-leaf {
+  from { transform: perspective(80px) rotateY(175deg); }
 }
 
 @keyframes fill-step {
@@ -125,8 +129,15 @@ body {
   .lesson {
     animation: rise 700ms var(--ease-out-soft) 100ms backwards;
   }
-  .lesson-cap {
-    animation: float-cap 2.4s ease-in-out 2;
+  .lesson-book {
+    animation: float-book 2.4s ease-in-out 2;
+  }
+  .lesson-page {
+    transform-origin: center;
+    animation: turn-leaf .88s ease-in-out .55s backwards;
+  }
+  .lesson-book:is(:hover, :focus-visible) .lesson-page {
+    animation: turn-leaf .8s ease-in-out infinite;
   }
   .lesson-demo {
     animation: rise 550ms var(--ease-out-soft) 350ms backwards;

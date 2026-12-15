@@ -1,6 +1,6 @@
 import { LessonStage } from "./LessonStage";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, GraduationCap } from "lucide-react";
+import { ArrowRight, CalendarCheck } from "lucide-react";
 
 const flight = "M-55 328 C100 455 495 448 485 215 C481 116 402 156 437 209 C483 266 524 106 460 30";
 
@@ -55,9 +55,16 @@ export function HeroVisual() {
         </g>
       </svg>
 
-      <div className="flex absolute top-[1%] left-[7%] z-20 size-11 lg:size-14 rounded-2xl bg-[#25299f] border border-white/25 text-[#ffbf68] items-center justify-center shadow-xl -rotate-12 lesson-cap">
-        <GraduationCap className="size-7 lg:size-8" />
-      </div>
+      <a href="#maths-magic" className="lesson-book absolute top-[1%] left-[7%] z-20 size-12 lg:size-16 grid place-items-center rounded-2xl bg-[#25299f] border border-white/25 shadow-xl -rotate-12"
+        title="Open the pop-up book" aria-label="Open the pop-up book">
+        <svg viewBox="0 0 48 48" className="w-4/5" aria-hidden="true">
+          <path d="M3 12Q15 8 24 14Q33 8 45 12V39Q33 36 24 41Q15 36 3 39Z" fill="#ff8338" />
+          <path d="M5 9Q15 6 24 11Q33 6 43 9V35Q33 32 24 37Q15 32 5 35Z" fill="#fff8de" />
+          <path d="M24 11V37" stroke="#f5c184" strokeWidth="2" />
+          <path d="M32 15L34 19L39 20L35 23L36 28L32 25L28 28L29 23L26 20L30 19Z" fill="#ff9237" />
+          <path className="lesson-page" d="M24 11Q15 4 8 5V31Q16 31 24 37Z" fill="#ffda78" />
+        </svg>
+      </a>
 
       <LessonStage>
         <svg className="lesson-chart" viewBox="0 0 166 110" aria-hidden="true">

@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Gaze } from "./Gaze";
+import { HighFiveFace } from "./HighFiveFace";
 import { CharacterMotion } from "./CharacterMotion";
 import { useDialogue } from "./CharacterDialogue";
 
@@ -32,11 +33,12 @@ export function HighFive() {
           <image id={id} width="1200" height="800" href="/illustrations/high-five.webp" />
         </defs>
         {partners.map(({ body, arm, elbow }, i) => (
-          <g key={i} className={i ? "five-teacher" : "five-student"}>
+          <g key={i} className={i ? "five-teacher" : "five-student"} data-face={i ? "teacher" : "student"}>
             <clipPath id={id + "body" + i}><path d={body} /></clipPath>
             <clipPath id={id + "arm" + i}><path d={arm} /></clipPath>
             <use href={"#" + id} clipPath={`url(#${id}body${i})`} />
             <Gaze face={i ? "fiveTeacher" : "fiveStudent"} />
+            <HighFiveFace teacher={i === 1} />
             <g key={take} className="five-arm" style={{ transformOrigin: elbow }}>
               <use href={"#" + id} clipPath={`url(#${id}arm${i})`} />
             </g>

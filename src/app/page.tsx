@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { LocalityDirectory } from "@/components/LocalityDirectory";
 import { HighFive } from "@/components/HighFive";
-import { Greeting } from "@/components/CharacterMotion";
+import { Storybook } from "@/components/Storybook";
 import { PublicShell } from "@/components/PublicShell";
 import { HeroVisual, PaperPlane } from "@/components/HeroVisual";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -196,20 +196,17 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section className="bg-[#fff6ed] py-12 lg:py-16">
+      <section id="maths-magic" className="bg-[#fff6ed] py-12 lg:py-16 scroll-mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="class-greeting mb-9 lg:mb-12">
-            <Greeting character="student" badge />
-            <div className="greeting-copy max-w-xl text-center">
-              <h2 className="text-3xl lg:text-4xl font-extrabold text-brand-ink tracking-tight text-balance">
-                Learning at your child&apos;s pace
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-600 text-balance leading-relaxed">
-                We help you find a tutor who fits your child&apos;s needs, from the first demo to exam day.
-              </p>
-            </div>
-            <Greeting character="teacher" badge />
+          <div className="mx-auto max-w-xl text-center">
+            <h2 className="text-3xl lg:text-4xl font-extrabold text-brand-ink tracking-tight text-balance">
+              Learning at your child&apos;s pace
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-600 text-balance leading-relaxed">
+              We help you find a tutor who fits your child&apos;s needs, from the first demo to exam day.
+            </p>
           </div>
+          <Storybook />
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6">
             {benefits.map(({ icon: Icon, title, text, color }) => (

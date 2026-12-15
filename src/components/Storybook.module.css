@@ -1,0 +1,158 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 44rem);
+  height: clamp(13.5rem, 47vw, 20rem);
+  margin: clamp(2rem, 4vw, 3rem) auto 4.25rem;
+  container-type: inline-size;
+}
+
+.book {
+  position: absolute;
+  inset: 0;
+  perspective: 175cqw;
+  pointer-events: none;
+}
+
+.back, .hinge {
+  position: absolute;
+  inset: 0 50% 0 0;
+  border-radius: 5% 1% 1% 5%;
+  background: #3237b7;
+  box-shadow: 0 4px #212783, 0 9px 7px #4120451c, 0 20px 26px -10px #582b0054;
+}
+.back {
+  inset: 0 0 0 50%;
+  border-radius: 1% 5% 5% 1%;
+}
+.hinge {
+  transform-origin: right;
+  transform-style: preserve-3d;
+}
+.hinge::before {
+  content: "";
+  position: absolute;
+  inset: 2% 0 3% 3%;
+  background: #ebd7b8;
+  border-radius: 4% 0 0 4%;
+  backface-visibility: hidden;
+}
+
+/* The outward face of the front board becomes invisible past 90 degrees. */
+.cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 1% 5% 5% 1%;
+  transform: rotateY(180deg) translateZ(1px);
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, #23287a, #484ed7 6%, #212790 9%, transparent 11%),
+    linear-gradient(140deg, #525aff, #2d32aa);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 7.1cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+  text-align: center;
+  text-shadow: 0 3px #19186380;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 4% 13%;
+  border: 2px solid #ffd276;
+  border-radius: 3%;
+  outline: 1px dashed #ffd27699;
+  outline-offset: -6px;
+}
+.cover svg { position: absolute; width: 100%; height: 100%; }
+.cover span { rotate: -5deg; margin-left: 8%; }
+.cover b { color: #ffda78; }
+
+/* Pages share the board's hinge. The spine shadow and stacked edges stay
+   attached to the paper during the flip, even when it faces away. */
+.right, .leaf {
+  position: absolute;
+  inset: 1% 1.7% 4% 50%;
+  border-radius: 0 50% 46% 0 / 0 5% 4% 0;
+  background:
+    linear-gradient(to right, #7a514639, #b187641a 5%, transparent 15%, transparent 92%, #c0815012),
+    radial-gradient(circle, #a882681f 1px, transparent 1.3px) 0 0 / 15px 15px,
+    #fffdf4;
+  box-shadow: 1px 3px #e2cbb2, 3px 5px #fff5d9, 4px 7px #cfb799;
+}
+.leaf {
+  --front: 2;
+  inset: 1% 50% 4% 1.7%;
+  border-radius: 50% 0 0 46% / 5% 0 0 4%;
+  transform-origin: right;
+  background-image:
+    linear-gradient(to left, #62433454, #82562c1c 6%, transparent 18%, transparent 92%, #c0815012),
+    radial-gradient(circle, #a882681f 1px, transparent 1.3px);
+  box-shadow: -1px 3px #e2cbb2, -3px 5px #fff5d9, -4px 7px #cfb799;
+}
+.leaf + .leaf { --front: 1; }
+.marks { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.ribbon {
+  position: absolute;
+  bottom: -2rem;
+  right: 10%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 3.5rem;
+  padding-bottom: .5rem;
+  cursor: pointer;
+  background: linear-gradient(#b73212, #ef591b 38%, #ff7635);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+  color: white;
+}
+.ribbon:disabled { visibility: hidden; }
+.ribbon:is(:hover, :focus-visible) { background: #b83400; }
+
+@keyframes unfold {
+  0%, 14% { transform: translateX(-25%) rotate(-5deg) scale(.94); }
+  66% { transform: translateX(1%) rotate(1deg); }
+  100% { transform: none; }
+}
+@keyframes flip {
+  from { transform: rotateY(180deg); }
+  to { transform: rotateY(0); }
+}
+/* Each sheet moves underneath the others as it crosses the spine. */
+@keyframes stack {
+  0% { z-index: var(--front, 3); }
+  42%, 100% { z-index: 0; }
+}
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-20%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-book="closed"] .book { transform: translateX(-25%) rotate(-5deg) scale(.94); }
+  .stage[data-book="closed"] :is(.hinge, .leaf) { transform: rotateY(180deg); }
+  .stage[data-book="closed"] .hinge { z-index: 3; }
+
+  .stage:is([data-book="opening"], [data-book="closing"]) .book {
+    animation: unfold 1.32s ease-in-out both;
+  }
+  .stage:is([data-book="opening"], [data-book="closing"]) :is(.hinge, .leaf) {
+    animation: flip .88s cubic-bezier(.45,.04,.25,1) both, stack .88s step-end both;
+    animation-delay: .22s;
+  }
+  .stage[data-book="opening"] .leaf { animation-delay: .32s; }
+  .stage[data-book="opening"] .leaf + .leaf { animation-delay: .44s; }
+  .stage[data-book="closing"] :is(.book, .hinge, .leaf) {
+    animation-direction: reverse;
+    animation-duration: .44s;
+    animation-delay: 0s;
+  }
+  .marks, .ribbon:enabled { animation: settle .45s var(--ease-out-soft) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon { display: none; }
+  .stage { margin-bottom: 2.5rem; }
+}

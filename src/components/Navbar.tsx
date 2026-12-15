@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GraduationCap, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { BRAND } from "@/lib/constants";
+import { VoiceSwitch } from "./CharacterDialogue";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -72,11 +73,12 @@ export function Navbar() {
           <span className="text-xl font-extrabold tracking-tight text-brand-ink">{BRAND.name}</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-4" aria-label="Main navigation">
           {links}
         </nav>
 
         <div className="flex items-center gap-2 xl:gap-4 ml-auto lg:ml-0 shrink-0">
+          {pathname === "/" && <VoiceSwitch />}
           <Link href="/admin/login" title="Admin Portal"
             className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-indigo px-2 py-3 rounded-lg hover:bg-slate-100 transition-colors">
             <ShieldCheck className="size-4" />

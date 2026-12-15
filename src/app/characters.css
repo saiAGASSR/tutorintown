@@ -8,32 +8,39 @@
 .eyelids, .quiet-smile, .clap-ray { opacity: 0; }
 
 .class-greeting {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(1.5rem, 4vw, 4.5rem);
+  justify-content: space-around;
+  padding-top: 2.5rem;
 }
 .classmate {
-  flex: none;
   position: relative;
-  width: clamp(8rem, 13vw, 11rem);
-  border-radius: 50%;
-  overflow: visible;
-  background: linear-gradient(140deg, #fff, #ffdbb2);
-  box-shadow: 0 0 0 5px white, 0 8px 18px #7139091a;
+  width: clamp(7.25rem, 32%, 14rem);
 }
-.classmate .character-layer { border-radius: 50%; overflow: clip; }
+.classmate::before {
+  content: "";
+  position: absolute;
+  inset: 94% 4% -3%;
+  background: radial-gradient(ellipse, #58260d66, transparent 70%);
+}
+.classmate .character-layer {
+  transform-origin: center bottom;
+  filter: drop-shadow(0 2px 1px white) drop-shadow(2px 3px 0 white) drop-shadow(0 5px 4px #54352d33);
+}
 .classmate.character-student .character-layer { scale: -1 1; }
 .classmate .character-layer::before { display: none; }
-.classmate .portrait-cels {
-  translate: 0 8%;
-  width: 100%;
+.classmate .portrait-cels { width: 100%; }
+@keyframes stand-up {
+  from { opacity: 0; transform: perspective(550px) rotateX(-86deg); }
+  52% { opacity: 1; transform: perspective(550px) rotateX(13deg); }
+  75% { transform: perspective(550px) rotateX(-5deg); }
 }
-.classmate.character-teacher { background: linear-gradient(150deg, #fff, #b3bcff); }
-@media (width < 55rem) {
-  .class-greeting { flex-wrap: wrap; gap: 1.25rem; }
-  .classmate { width: 6.75rem; }
-  .greeting-copy { flex-basis: 100%; order: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .classmate .character-layer { animation: stand-up 580ms ease-out backwards; }
+  .classmate.character-teacher .character-layer { animation-delay: 100ms; }
+  .classmate .speech { animation: bubble-pop .45s ease-out .25s backwards; }
 }
 
 .closing-banner {
@@ -285,7 +292,6 @@
   scale: 1 -1;
 }
 .lesson-stage .speech-teacher .speech-paper::before { scale: -1 -1; }
-.class-greeting { padding-top: 2.5rem; }
 .classmate .speech, .character .speech {
   left: 50%;
   bottom: calc(100% + .3rem);
@@ -298,8 +304,6 @@
 .high-five .speech-teacher { right: 1%; bottom: 99%; --tail: 65%; }
 
 @media (width < 55rem) {
-  .classmate .speech-student { left: 44%; }
-  .classmate .speech-teacher { left: 56%; }
   .classmate .speech-paper { font-size: .75rem; gap: .3rem; padding-left: .62rem; }
   .classmate .speech-audio { width: 1.35rem; }
 }
@@ -329,4 +333,54 @@
   .speech[data-visible="true"] .speech-paper {
     animation: bubble-pop 430ms cubic-bezier(.26,.75,.34,1) backwards;
   }
+}
+
+.voice-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  gap: .4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .85rem;
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 750;
+  color: #3434ae;
+  background: #eef0ff;
+  transition: background-color 180ms ease;
+}
+.voice-switch:hover { background: #dfe3ff; }
+.voice-switch[aria-pressed="true"] { color: #582a0e; background: #ffe39b; }
+@media (width < 40rem), (64rem <= width < 80rem) {
+  .voice-switch { padding: 0; }
+  .voice-switch span { display: none; }
+}
+@media (width < 23rem) {
+  .site-header:has(.voice-switch) > div,
+  .site-header:has(.voice-switch) > div > div { gap: 4px; }
+  .site-header:has(.voice-switch) .group { gap: .25rem; }
+  .site-header:has(.voice-switch) .group span:last-child { font-size: 1rem; }
+}
+
+.voice-bars { display: flex; height: 15px; align-items: center; gap: 2px; }
+.voice-bars i { height: 50%; width: 3px; border-radius: 99px; background: currentColor; }
+.voice-bars i:nth-child(2) { height: 100%; }
+.speech[data-speaking="true"] .speech-audio { background: var(--ink); color: var(--paper); }
+@keyframes sound-wave {
+  0%, 100% { scale: 1 .45; }
+  50% { scale: 1 1.35; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-bars i { animation: sound-wave .52s ease-in-out infinite; }
+  .voice-bars i:nth-child(2) { animation-delay: -.32s; }
+  .voice-bars i:last-child { animation-delay: -.15s; }
+  /* During a conversation the stills face each other. Hovering restores
+     pointer tracking. Each mouth change comes from its clip's playback time. */
+  [data-mouth] .quiet-smile { animation: none; }
+  [data-mouth="closed"] .quiet-smile { opacity: 1; }
+  [data-mouth="open"] .quiet-smile { opacity: 0; }
+  :is(.lesson-portrait, .classmate, .high-five):not(:hover)
+    :is([data-mouth], [data-listening]) .gaze { opacity: 0; }
 }

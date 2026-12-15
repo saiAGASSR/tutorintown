@@ -52,12 +52,22 @@ Make a new transparent animation cel that matches this exact square image, prese
 
 The tutor and student in the lesson have independent buttons. The tutor winks and sends a heart. The student blinks twice and earns a star. Clicking the solo portraits repeats their waves. Either character in the high-five scene triggers the shared gesture. The same controls work with touch, Enter and Space.
 
-`Gaze.tsx` draws the moving eyes inside the existing portraits. Each eye has a path along the inside of the lashes, a neutral center, iris radii, travel limits and a tilt. Coordinates use the original artwork dimensions. If a portrait changes, check the contours with the pointer at each screen corner, including the mirrored student badge. Keep the gaze layer underneath the blinking eyelids.
+`Gaze.tsx` draws the moving eyes inside the existing portraits. Each eye has a path along the inside of the lashes, a neutral center, iris radii, travel limits and a tilt. Coordinates use the original artwork dimensions. If a portrait changes, check the contours with the pointer at each screen corner, including the mirrored student in the book. Keep the gaze layer underneath the blinking eyelids.
 
 Touch leaves the original eyelines in place. With reduced motion enabled the lesson and solo portraits give brief, static heart or star feedback.
 
+## Maths Magic
+
+Select the small book next to the first lesson or scroll to `#maths-magic`. The front cover and two sheets turn around the spine, then the student and teacher pop up. The orange bookmark closes and reopens the book. Leaving the viewport resets it. Reduced motion shows the open spread immediately.
+
+`Storybook.tsx` observes the stationary frame so the moving pages cannot trigger a second opening. The characters mount when the book finishes opening. Their speech bubbles prompt the player to check which pair is visible, even if scrolling has stopped.
+
 ## Speech bubbles
 
-Edit the dialogue in `src/components/CharacterDialogue.tsx`. Each line pairs a speaker with a short phrase. Scrolling advances the conversation. Selecting a character jumps to their next line. Keep lines short enough for the side-by-side portraits on a 320px screen.
+The homepage starts with silent captions. Choose **Play voices** or press a bubble to enable spoken exchanges. Scroll to the next pair to hear their scene. Tapping a character skips to their next line. Muting, hiding the tab, leaving a scene or navigating away interrupts the current recording.
 
-Only the bubble's listen button starts audio. `useReadAloud.ts` prefers local English voices and Indian English when available. Selecting the bubble again, changing the line, leaving the scene or hiding the tab stops the reading. The captions still work without a speech engine. Reduced motion keeps the dialogue and optional audio while disabling the pop and mouth animations.
+`dialogueLines.ts` pairs each line with `public/voices/{scene}-{index}.wav`. The recordings use Windows speech synthesis with different voices, pitches and rates for the tutor, boy, girl and teacher. They ship with the site, so playback does not depend on which voices the visitor has installed. The page loads a clip only when sound is enabled.
+
+The `open` array holds pairs of mouth opening and closing times in milliseconds. When changing a line, replace its recording, update the duration and adjust the intervals to match its syllables. The player follows audio playback time for sound and uses the same cues on a silent clock for captions. Reduced motion keeps the captions and optional sound while disabling facial movement and bubble animation.
+
+Keep the classmates’ lines in student–teacher pairs so their bubbles display the same exchange. Run `npm run test:unit` to check the cue ranges and audio lengths.
