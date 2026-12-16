@@ -36,11 +36,11 @@ function toE164Indian(mobile: string): string {
 }
 
 async function sendViaMetaWhatsApp(mobile: string, code: string): Promise<void> {
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const templateName =
-    process.env.WHATSAPP_OTP_TEMPLATE_NAME || "otp_verification";
-  const templateLang = process.env.WHATSAPP_OTP_TEMPLATE_LANG || "en_US";
+    process.env.WHATSAPP_OTP_TEMPLATE_NAME?.trim() || "otp_verification";
+  const templateLang = process.env.WHATSAPP_OTP_TEMPLATE_LANG?.trim() || "en_US";
   const includeCopyButton =
     (process.env.WHATSAPP_OTP_INCLUDE_COPY_BUTTON ?? "true") !== "false";
 
@@ -66,10 +66,13 @@ async function sendViaMetaWhatsApp(mobile: string, code: string): Promise<void> 
     });
   }
 
+  const version = process.env.WHATSAPP_GRAPH_VERSION?.trim() || "v23.0";
+  if (!/^v\d+\.0$/.test(version) || !/^\d+$/.test(phoneNumberId)) throw new Error("Invalid WhatsApp configuration");
   const res = await fetch(
-    `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+    `https://graph.facebook.com/${version}/${phoneNumberId}/messages`,
     {
       method: "POST",
+      signal: AbortSignal.timeout(12000),
       headers: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
@@ -87,9 +90,10 @@ async function sendViaMetaWhatsApp(mobile: string, code: string): Promise<void> 
     }
   );
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Meta WhatsApp OTP error (${res.status}): ${errText}`);
+  const body = await res.json();
+  if (!res.ok || !body.messages?.[0]?.id) {
+    console.error("WhatsApp OTP was not accepted", res.status, Number(body.error?.code) || 0);
+    throw new Error("WhatsApp delivery failed");
   }
 }
 

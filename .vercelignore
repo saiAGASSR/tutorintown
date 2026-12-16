@@ -4,3 +4,6 @@
 node_modules
 storage
 .git
+test-results
+*.tsbuildinfo
+docs/*.docx

@@ -3,6 +3,17 @@ import { sendOtpSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { issueOtp, hasDeliveryProvider } from "@/lib/adapters/otp";
 
+// Only return the user-facing delivery channel, never provider credentials.
+export function GET() {
+  const channel = process.env.OTP_PROVIDER === "whatsapp_cloud" ? "WhatsApp"
+    : process.env.OTP_PROVIDER === "twilio_verify" ? (process.env.TWILIO_VERIFY_CHANNEL || "sms") : null;
+  return NextResponse.json({
+    channel,
+    forms: hasDeliveryProvider("PARENT_LEAD"),
+    login: hasDeliveryProvider("PARENT_LOGIN"),
+  }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
   const ipLimit = await checkRateLimit(`otp:send:ip:${ip}`, 12, 10 * 60 * 1000);

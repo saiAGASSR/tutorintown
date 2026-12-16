@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  House, MapPin, Laptop, Layers,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -30,6 +31,13 @@ import { WizardProgress } from "./WizardProgress";
 import { OtpVerifier } from "./OtpVerifier";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { captureAndGetUtms, trackEvent } from "@/lib/analytics-client";
+
+const lessonModes = {
+  STUDENT_HOME: [House, "At your home", "The tutor visits you"],
+  TUTOR_HOME: [MapPin, "At the tutor’s home", "You visit the tutor"],
+  ONLINE: [Laptop, "Online", "Live one-to-one lessons"],
+  HYBRID: [Layers, "Hybrid", "Home and online lessons"],
+} as const;
 
 const DRAFT_STORAGE_KEY = "tutorintown_parent_lead_draft_v1";
 
@@ -426,7 +434,7 @@ export function ParentRequirementWizard() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6"
+          className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-8 shadow-[0_12px_48px_-24px_#21287830] space-y-6"
         >
           <input
             type="text"
@@ -457,7 +465,7 @@ export function ParentRequirementWizard() {
                   value={form.classGrade}
                   onChange={(v) => update("classGrade", v)}
                   options={CLASS_GRADES}
-                  placeholder="Select class or grade"
+                  placeholder="Choose grade"
                 />
                 <SearchableSelect
                   label="Academic Board"
@@ -465,7 +473,7 @@ export function ParentRequirementWizard() {
                   value={form.board}
                   onChange={(v) => update("board", v)}
                   options={ACADEMIC_BOARDS}
-                  placeholder="Select board (CBSE, ICSE, IB...)"
+                  placeholder="Choose school board"
                 />
               </div>
 
@@ -479,23 +487,21 @@ export function ParentRequirementWizard() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-2">
-                  Preferred Teaching Mode <span className="text-[#FF6B1A]">*</span>
+                  Where should lessons take place? <span className="text-[#FF6B1A]">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {TEACHING_MODE_OPTIONS.map((m) => (
-                    <button
-                      key={m.value}
-                      type="button"
-                      onClick={() => update("teachingMode", m.value)}
-                      className={`text-left rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold transition ${
-                        form.teachingMode === m.value
-                          ? "border-[#FF6B1A] bg-[#FFF4E8] text-[#171B36]"
-                          : "border-slate-200 hover:border-slate-300 text-slate-700"
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
+                  {TEACHING_MODE_OPTIONS.map(({value}) => {
+                    const [Icon, title, detail] = lessonModes[value];
+                    const active = form.teachingMode === value;
+                    return (
+                      <button key={value} type="button" aria-pressed={active} onClick={() => update("teachingMode", value)}
+                        className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${active ? "border-orange-400 bg-orange-50" : "border-slate-200 hover:border-indigo-300"}`}>
+                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${active ? "bg-brand-orange text-white" : "bg-indigo-50 text-brand-indigo"}`}><Icon className="size-5"/></span>
+                        <span className="text-sm font-bold text-brand-ink">{title}<span className="block mt-0.5 text-xs font-medium text-slate-600">{detail}</span></span>
+                        {active && <CheckCircle2 className="ml-auto size-5 text-orange-600 shrink-0"/>}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

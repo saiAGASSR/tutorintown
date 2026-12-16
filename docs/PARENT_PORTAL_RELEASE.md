@@ -1,5 +1,26 @@
 # Parent portal release
 
+## Pending launch blocker — WhatsApp OTP delivery
+
+**Checked 16 December 2026.** The [production database](https://tutorintown.vercel.app/api/health) is connected. The [OTP status endpoint](https://tutorintown.vercel.app/api/otp/send) reports `channel: WhatsApp`, `forms: false` and `login: false`. Parents and tutors cannot receive live codes through the app yet.
+
+- [ ] **Business owner** — Connect the Tutor In Town app and business portfolio in [Meta Developers](https://developers.facebook.com/apps/). Verify the sender, [register it if needed](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/registration) and confirm it shows **Connected** in [WhatsApp Manager](https://business.facebook.com/latest/whatsapp_manager/).
+- [ ] **Business owner** — Obtain the sender's Phone Number ID and a [system user token](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens) with access to the app and relevant accounts, including `whatsapp_business_messaging`. Keep the token out of chat, source control and screenshots.
+- [ ] **Business owner** — Obtain approval for an [Authentication template](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/authentication-templates/authentication-templates) with a Copy code button. Match the app’s ten-minute expiry if showing a time limit.
+- [ ] **Release owner** — Save the settings below in [Vercel Production](https://vercel.com/saiagassrs-projects/tutorintown/settings/environment-variables) and [redeploy](https://vercel.com/saiagassrs-projects/tutorintown/deployments).
+- [ ] **QA** — Confirm both status flags are true. Then receive and verify a real code on an authorized Indian WhatsApp number in [Find a Tutor](https://tutorintown.vercel.app/find-a-tutor), [Become a Tutor](https://tutorintown.vercel.app/become-a-tutor) and [Parent login](https://tutorintown.vercel.app/parent). Use an existing parent for login. Check resend and expiry. Record the test date and outcome without saving any codes.
+
+| Production variable | Required value |
+|---|---|
+| `OTP_PROVIDER` | `whatsapp_cloud` |
+| `WHATSAPP_PHONE_NUMBER_ID` | Numeric sender ID from Meta API Setup |
+| `WHATSAPP_ACCESS_TOKEN` | System user token, marked Sensitive |
+| `WHATSAPP_OTP_TEMPLATE_NAME` | Approved name, default `otp_verification` |
+| `WHATSAPP_OTP_TEMPLATE_LANG` | Approved language code, default `en_US` |
+| `WHATSAPP_OTP_INCLUDE_COPY_BUTTON` | `true` |
+
+Keep demo codes disabled. Close this item only after all three live flows pass. A successful configuration check alone cannot establish delivery.
+
 The portal lives at `/parent`. The initial release supports mobile login, private request tracking, tutor sharing, visit confirmations and replacement requests. Sign-in lasts eight hours. A new login code is required after logout or expiry. The original enquiry code cannot sign in a parent.
 
 ## Prepare a deployment

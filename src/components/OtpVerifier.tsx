@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { trackEvent } from "@/lib/analytics-client";
 
+type Delivery = {channel: string | null; forms: boolean; login: boolean};
+let deliveryInfo: Promise<Delivery | null> | undefined;
+
 interface OtpVerifierProps {
   mobile: string;
   purpose: "PARENT_LEAD" | "TUTOR_REG" | "PARENT_LOGIN";
@@ -21,6 +24,13 @@ export function OtpVerifier({
   verified,
   onVerifiedChange,
 }: OtpVerifierProps) {
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
+  useEffect(() => {
+    deliveryInfo ??= fetch("/api/otp/send")
+      .then(res=>res.ok ? res.json() : null).catch(()=>null);
+    deliveryInfo.then(setDelivery);
+  }, []);
+  const unavailable = delivery && !(purpose === "PARENT_LOGIN" ? delivery.login : delivery.forms);
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -113,7 +123,7 @@ export function OtpVerifier({
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#3B43DC]" />
           <span className="text-xs font-extrabold text-[#171B36]">
-            Mobile OTP Verification *
+            {delivery?.channel === "WhatsApp" ? "Verify on WhatsApp" : "Verify mobile number"} *
           </span>
         </div>
 
@@ -125,7 +135,7 @@ export function OtpVerifier({
         ) : (
           <button
             type="button"
-            disabled={sending || verifying || cooldown > 0 || mobile.replace(/\D/g, "").length < 10}
+            disabled={!!unavailable || sending || verifying || cooldown > 0 || mobile.replace(/\D/g, "").length < 10}
             onClick={handleSendOtp}
             className="rounded-lg bg-[#3B43DC] hover:bg-[#282FA8] disabled:opacity-50 text-white px-3.5 py-1.5 text-xs font-bold transition"
           >
@@ -140,6 +150,12 @@ export function OtpVerifier({
         )}
       </div>
 
+      {unavailable && !verified && (
+        <p role="status" className="text-sm text-slate-700">Verification is temporarily unavailable. <a href="/contact" className="font-bold text-brand-indigo underline">Contact a counselor</a></p>
+      )}
+      {!unavailable && !verified && !sentOnce && delivery?.channel === "WhatsApp" && (
+        <p className="text-sm text-slate-600">We’ll send a six-digit code to this number on WhatsApp.</p>
+      )}
       {devCode && !verified && (
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
           <strong>Test code only. No SMS was sent.</strong>{" "}
