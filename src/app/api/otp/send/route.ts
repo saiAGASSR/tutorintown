@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sendOtpSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { issueOtp } from "@/lib/adapters/otp";
+import { issueOtp, hasDeliveryProvider } from "@/lib/adapters/otp";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
@@ -28,6 +28,13 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!hasDeliveryProvider()) {
+    return NextResponse.json(
+      { error: "Mobile verification is unavailable. No code was sent. Please contact our team." },
+      { status: 503 }
+    );
+  }
+
   const mobileLimit = await checkRateLimit(
     `otp:send:mob:${parsed.data.mobile}`,
     5,
@@ -45,10 +52,11 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       expiresAt: result.expiresAt.toISOString(),
+      channel: result.provider === "twilio_verify" ? process.env.TWILIO_VERIFY_CHANNEL || "sms" : result.provider,
       ...(result.devPreviewCode ? { devPreviewCode: result.devPreviewCode } : {}),
     });
-  } catch (err) {
-    console.error("OTP issue failure:", err);
+  } catch {
+    console.error("OTP request failed. Check delivery service and database connectivity.");
     return NextResponse.json(
       { error: "Unable to send OTP right now. Please try again." },
       { status: 500 }

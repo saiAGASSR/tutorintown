@@ -1,3 +1,4 @@
+import { TutorTrust } from "@/components/TutorTrust";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,7 +8,6 @@ import {
   CalendarClock,
   FlaskConical,
   GraduationCap,
-  Home,
   Languages,
   Laptop,
   Lock,
@@ -22,6 +22,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { LocalityDirectory } from "@/components/LocalityDirectory";
+import { LessonIllustration } from "@/components/LessonIllustration";
 import { HighFive } from "@/components/HighFive";
 import { Storybook } from "@/components/Storybook";
 import { PublicShell } from "@/components/PublicShell";
@@ -125,7 +126,7 @@ export default async function HomePage() {
       />
 
       <section className="home-hero relative overflow-clip text-white">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid items-center gap-11 md:grid-cols-[1.26fr_1fr] md:gap-5 lg:gap-10 pt-9 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+        <div className="hero-layout relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid items-center gap-10 md:grid-cols-[1.26fr_1fr] md:gap-5 lg:gap-10 pt-7 pb-16 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24">
           <div className="hero-copy text-center md:text-left">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/25 px-3.5 py-1.5 text-xs lg:text-sm font-semibold">
               <MapPin className="size-4 text-[#ffdb7d]" strokeWidth={2.5} />
@@ -137,7 +138,7 @@ export default async function HomePage() {
                 <svg aria-hidden="true" viewBox="0 0 240 16" preserveAspectRatio="none" className="absolute left-0 top-full w-full h-[0.18em] -mt-[0.025em]">
                   <path className="headline-stroke" pathLength="1" d="M4 12Q100 -4 236 8Q181 6 143 13" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
                 </svg>
-              </span><br /> for your child.
+              </span><br /> <span className="headline-tail">for your child.</span>
             </h1>
 
             <p className="mt-5 lg:mt-6 mx-auto md:mx-0 text-[15px] lg:text-lg text-indigo-50 max-w-[30em] leading-relaxed text-pretty">
@@ -170,8 +171,10 @@ export default async function HomePage() {
 
           <HeroVisual />
         </div>
-        <svg className="absolute -bottom-px inset-x-0 w-full h-6 sm:h-10 pointer-events-none" viewBox="0 0 1440 52" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 32 Q218 -6 524 26 T1090 22 T1440 16 V52 H0Z" fill="white" />
+        <svg className="hero-waves absolute -bottom-px inset-x-0 w-full pointer-events-none" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-360 45q240-67 480-16t480 3 480 8 480-7 480 3V74H-360Z" fill="#a5acff" opacity=".27" />
+          <path d="M-360 16q260 66 520 25t520 2 520-3 520 2V74H-360Z" fill="#cbd4ff" opacity=".34" />
+          <path d="M-360 55q260-49 520-10t520-4 520 7 520-9V74H-360Z" fill="white" />
         </svg>
       </section>
 
@@ -196,7 +199,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section id="maths-magic" className="bg-[#fff6ed] py-12 lg:py-16 scroll-mt-16">
+      <section id="maths-magic" className="bg-[#fff6ed] py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-xl text-center">
             <h2 className="text-3xl lg:text-4xl font-extrabold text-brand-ink tracking-tight text-balance">
@@ -274,68 +277,57 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <TutorTrust />
+
       {/* SERVICES */}
-      <section className="py-16 bg-slate-50 border-y border-slate-200/80">
+      <section className="py-16 bg-[#f5f6ff] border-y border-indigo-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
             <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-brand-ink text-balance">
               Ways to learn
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600">
+            <p className="mt-2 text-sm sm:text-base text-slate-600 text-balance">
               From nursery to Class 12 across {ACADEMIC_BOARDS.slice(0, 5).join(", ")}.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {([
               {
-                icon: Home,
+                mode: "home", tint: "bg-orange-100 text-orange-700",
                 title: "At your home",
-                desc: "Verified local tutors visit your home across Hyderabad on your preferred weekly schedule.",
+                desc: "A local tutor visits at a time that fits your family’s routine.",
               },
               {
-                icon: GraduationCap,
+                mode: "studio", tint: "bg-emerald-100 text-emerald-800",
                 title: "At the tutor’s home",
-                desc: "Your child studies one-on-one or in a small group at a nearby tutor’s home.",
+                desc: "Choose individual lessons or a small group nearby.",
               },
               {
-                icon: Laptop,
+                mode: "online", tint: "bg-indigo-100 text-indigo-800",
                 title: "Live online lessons",
-                desc: "Work through problems together on a digital whiteboard with a subject specialist.",
+                desc: "Solve problems together on a shared digital whiteboard.",
               },
               {
-                icon: BookOpen,
+                mode: "exam", tint: "bg-purple-100 text-purple-800",
                 title: "Exam preparation",
-                desc: "Practise past papers and review difficult topics for board exams, JEE and NEET.",
+                desc: "Practise past papers for board exams, JEE and NEET.",
               },
-            ].map((srv) => {
-              const Icon = srv.icon;
-              return (
-                <div
-                  key={srv.title}
-                  className="group card-interactive rounded-2xl bg-white p-6 border border-slate-200 hover:border-indigo-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div data-stamp className="w-11 h-11 rounded-xl bg-indigo-50 text-[#3B43DC] flex items-center justify-center mb-4 transition-all duration-300 ease-out group-hover:scale-110 group-hover:bg-[#3B43DC] group-hover:text-white">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="text-lg font-extrabold text-[#171B36] mb-2">
-                      {srv.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {srv.desc}
-                    </p>
-                  </div>
-                  <Link
-                    href="/services"
-                    className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-[#3B43DC] group-hover:text-[#FF6B1A] transition-colors"
-                  >
-                    Explore lessons{" "}
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
+            ] as const).map(({ mode, title, desc, tint }) => (
+              <Link href={`/services#${mode}`} key={mode}
+                className="lesson-option group card-interactive bg-white border border-indigo-100 hover:border-indigo-300 rounded-3xl shadow-sm">
+                <div className={`option-art ${tint}`}>
+                  <LessonIllustration mode={mode} />
                 </div>
-              );
-            })}
+                <div className="option-copy">
+                  <h3 className="font-extrabold text-brand-ink text-base sm:text-lg">{title}</h3>
+                  <p className="mt-1 text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  <span className="mt-auto pt-3 inline-flex items-center gap-1 text-xs font-bold text-brand-indigo">
+                    Explore lessons <ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -381,7 +373,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
+      {reviews.length > 0 && (
       <section className="py-16 bg-[#FFF4E8]/70 border-y border-orange-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -430,6 +422,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      )}
 
       {/* FAQS */}
       <section className="py-16 lg:py-20 bg-white">

@@ -20,6 +20,8 @@ export function MotionPage({ className, children, admin = false }: MotionPagePro
     const root = page.current;
     if (!root || admin || !("IntersectionObserver" in window)) return;
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     // Focus can move on before the first intersection callback arrives.
     const visited = new WeakSet<Element>();
     function showFocusedCard(event: FocusEvent) {
@@ -39,14 +41,14 @@ export function MotionPage({ className, children, admin = false }: MotionPagePro
         observer.unobserve(target);
         if (target.matches(".lesson")) {
           target.classList.add("is-playing");
-        } else if (target.parentElement && !visited.has(target) && !target.matches(":focus-within")) {
+        } else if (!reduced.matches && target.parentElement && !visited.has(target) && !target.matches(":focus-within")) {
           const index = stagger.get(target.parentElement) ?? 0;
           stagger.set(target.parentElement, index + 1);
-          target.style.setProperty("--delay", Math.min(index, 3) * 55 + "ms");
+          target.style.setProperty("--delay", Math.min(index, 3) * 40 + "ms");
           target.classList.add("is-revealed");
         }
       }
-    }, { threshold: [0, 0.45] });
+    }, { rootMargin: "0px 0px 72px", threshold: [0, 0.45] });
 
     for (const element of root.querySelectorAll(`.lesson, ${revealTargets}`)) {
       if (element.parentElement?.closest(".lesson, .card-interactive, form, [data-reveal]")) continue;

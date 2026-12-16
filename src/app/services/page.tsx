@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Home, Laptop } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { LessonIllustration } from "@/components/LessonIllustration";
 import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { ACADEMIC_BOARDS, BRAND, CLASS_GRADES } from "@/lib/constants";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 const MODES = [
   {
-    icon: Home,
+    mode: "home",
     badge: "Most Popular",
     title: "Student-Home Tuition",
     summary:
@@ -25,7 +26,7 @@ const MODES = [
     ],
   },
   {
-    icon: GraduationCap,
+    mode: "studio",
     badge: "Nearby Study Space",
     title: "Tutor-Home Tuition",
     summary:
@@ -37,7 +38,7 @@ const MODES = [
     ],
   },
   {
-    icon: Laptop,
+    mode: "online",
     badge: "Flexible Timing",
     title: "Online 1-on-1 Live",
     summary:
@@ -49,7 +50,7 @@ const MODES = [
     ],
   },
   {
-    icon: BookOpen,
+    mode: "exam",
     badge: "Goal-Oriented",
     title: "Board & Competitive Exam Prep",
     summary:
@@ -60,7 +61,7 @@ const MODES = [
       "Bi-weekly progress checks with counselor follow-up",
     ],
   },
-];
+] as const;
 
 export default function ServicesPage() {
   return (
@@ -78,16 +79,15 @@ export default function ServicesPage() {
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         {MODES.map((m) => {
-          const Icon = m.icon;
           return (
             <div
-              key={m.title}
-              className="group card-interactive rounded-2xl border border-slate-200 hover:border-orange-300 bg-white p-7 shadow-sm flex flex-col justify-between"
+              key={m.title} id={m.mode}
+              className="group card-interactive scroll-mt-5 target:border-indigo-400 target:ring-4 target:ring-indigo-50 rounded-3xl border border-slate-200 hover:border-orange-300 bg-white p-5 sm:p-7 shadow-sm flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <div data-stamp className="w-12 h-12 rounded-2xl bg-[#FFF4E8] text-[#FF6B1A] flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6">
-                    <Icon className="w-6 h-6" />
+                  <div className="w-32 sm:w-40 text-brand-indigo">
+                    <LessonIllustration mode={m.mode} />
                   </div>
                   <span className="text-xs font-bold bg-indigo-50 text-[#3B43DC] px-3 py-1 rounded-full">
                     {m.badge}
@@ -110,7 +110,7 @@ export default function ServicesPage() {
               </div>
               <Link
                 href="/find-a-tutor"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#FF6B1A] hover:underline"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-indigo hover:underline"
               >
                 Request this mode{" "}
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />

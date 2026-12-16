@@ -110,7 +110,9 @@ function useGaze(pair: [Eye, Eye]) {
       window.removeEventListener("blur", reset);
       reduced.removeEventListener("change", reset);
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(entries => {
+      // A fast scroll can cross several thresholds before one callback.
+      const entry = entries[entries.length - 1];
       if (!entry.isIntersecting) return stop();
       window.addEventListener("pointermove", move, { passive: true });
       window.addEventListener("pointerdown", move, { passive: true });

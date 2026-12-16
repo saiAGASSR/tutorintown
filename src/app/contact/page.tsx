@@ -8,7 +8,7 @@ import { BRAND, buildWhatsAppUrl } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: `Contact ${BRAND.name} in Hyderabad via phone, WhatsApp, email, or our general enquiry form.`,
+  description: `Contact ${BRAND.name} in Hyderabad via phone, WhatsApp, or our general enquiry form.`,
   alternates: { canonical: "/contact" },
 };
 
@@ -55,7 +55,7 @@ export default function ContactPage() {
                 </p>
               </div>
             </a>
-            <a
+            {BRAND.email && (<a
               href={`mailto:${BRAND.email}`}
               className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 transition"
             >
@@ -64,7 +64,7 @@ export default function ContactPage() {
                 <p className="text-xs text-slate-500">Email</p>
                 <p className="text-sm font-bold text-[#171B36]">{BRAND.email}</p>
               </div>
-            </a>
+            </a>)}
             <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
               <MapPin className="w-5 h-5 text-[#FF6B1A]" />
               <div>

@@ -1,5 +1,7 @@
 # Tutor In Town — Live Vercel Deployment, Integration Flow & Next Steps
 
+> **Historical snapshot.** See the [December launch plan](Tutor-In-Town-Launch-Plan.docx) for the current checks and rollout order. Production builds disable demo OTPs. Never seed example records into a live database.
+
 > **Live Preview URL:** `https://tutorintown.vercel.app/`  
 > **GitHub Repository:** `https://github.com/saiAGASSR/tutorintown.git` (`main`)  
 > **App Stack:** Next.js App Router (TypeScript + Tailwind CSS) • REST APIs (`/api/*`) • PostgreSQL + Prisma ORM
@@ -16,32 +18,19 @@
   - Brand Name: `Tutor In Town`
   - Support Phone: `+91 91007 77077`
   - WhatsApp Number: `919100777077`
-  - Support & Counselor Alert Email: `saitejadulam12345@gmail.com`
+  - Support & Counselor Alert Email: `<confirmed business mailbox>`
 
 ---
 
 ## 2. Step-by-Step Integration Flow (From Preview → Real Public Production)
 
-Follow these steps **in order** whenever you are ready to turn on each real-world service. Remember: **all code adapters are already written** — you only create the accounts, paste the keys into **Vercel → Project → Settings → Environment Variables**, and run `npx vercel --prod` (or Redeploy) once you finish!
+Configure and test each integration in staging before promoting it to production.
 
 ---
 
-### Step 0 — Push Schema & Seed Your Live Vercel Database *(Do First if DB is Empty)*
-Test **`https://tutorintown.vercel.app/api/health`** in your browser:
-- If it shows `{"ok":true,"database":"connected"}` **and** `/admin/login` works, your DB tables & seed are ready.
-- If `/api/health` or `/admin/login` shows a database/table error, push the schema and seed once from VS Code:
-  ```powershell
-  cd "C:\Users\Sai Teja\Documents\GitHub\tut\tutorintown"
-  npx vercel env pull .env.vercel.tmp --environment=production
-  $dbLine = (Get-Content .env.vercel.tmp | Where-Object { $_ -like 'DATABASE_URL=*' } | Select-Object -First 1)
-  $env:DATABASE_URL = $dbLine.Split('=', 2)[1].Trim('"')
-  npx prisma db push
-  npx tsx prisma/seed.ts
-  Remove-Item .env.vercel.tmp
-  ```
-- Test `/admin/login` (`admin@tutorintown.in` / your `SEED_ADMIN_PASSWORD`) and `/admin/analytics`.
+### Step 0 — Check the hosted database
 
----
+The [health check](https://tutorintown.vercel.app/api/health) confirms basic connectivity. Check schema, admin access and backups separately. Keep preview and production databases separate. Rehearse schema changes and a restore on a disposable copy before a release. Provision staff accounts separately. The seed script creates sample users, leads, tutors and reviews and is for disposable development environments only.
 
 ### Step 1 — Wire Private Document Storage (`Cloudflare R2` — Recommended)
 > **Why:** On Vercel, `STORAGE_PROVIDER=local` uses temporary `/tmp` storage, which resets on redeployments. Tutor IDs & certificates need permanent private storage.
@@ -65,24 +54,10 @@ Test **`https://tutorintown.vercel.app/api/health`** in your browser:
 
 ---
 
-### Step 2 — Wire Instant Counselor Email Alerts (`Gmail SMTP` or `Resend`)
-> **Why:** Sends an instant email to `saitejadulam12345@gmail.com` with `referenceCode`, `locality`, `classGrade`, `subjects`, and a direct `/admin/leads/<id>` CRM link whenever a parent or tutor submits.
+### Step 2 — Configure business email
 
-**Option A — Gmail SMTP (Fastest using `saitejadulam12345@gmail.com`):**
-1. Open Google Account (`saitejadulam12345@gmail.com`) → **Security → 2-Step Verification → App passwords**.
-2. Create an App Password named `TutorInTown` and copy the 16-character code.
-3. Add/update in **Vercel Environment Variables**:
-   - `NEXT_PUBLIC_SITE_URL` = `https://tutorintown.vercel.app` *(or your custom domain later)*
-   - `NOTIFICATION_PROVIDER` = `smtp` *(or `smtp,whatsapp_cloud` after Step 3)*
-   - `COUNSELOR_ALERT_EMAIL` = `saitejadulam12345@gmail.com`
-   - `SMTP_HOST` = `smtp.gmail.com`
-   - `SMTP_PORT` = `465`
-   - `SMTP_SECURE` = `true`
-   - `SMTP_USER` = `saitejadulam12345@gmail.com`
-   - `SMTP_FROM_EMAIL` = `saitejadulam12345@gmail.com`
-   - `SMTP_PASS` = `<16-char-google-app-password>`
+Verify a monitored mailbox on the business domain. Set NEXT_PUBLIC_SUPPORT_EMAIL and COUNSELOR_ALERT_EMAIL and test both incoming parent mail and internal lead alerts. Set NEXT_PUBLIC_SITE_URL to https://tutorintown.vercel.app until a custom domain is live.
 
-**Option B — Resend (Alternative if using a custom domain like `alerts@tutorintown.in`):**
 1. Verify your domain in **Resend** and create an API key.
 2. Set `NOTIFICATION_PROVIDER=resend`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`.
 
@@ -143,7 +118,7 @@ Test **`https://tutorintown.vercel.app/api/health`** in your browser:
 After adding the environment variables in Vercel:
 1. Run `npx vercel --prod` from `C:\Users\Sai Teja\Documents\GitHub\tut\tutorintown` (or click **Deployments → Redeploy** with build cache unchecked so `NEXT_PUBLIC_*` variables bake into the client bundle).
 2. Test on your live mobile phone:
-   - Submit `/find-a-tutor` → confirm Turnstile passes, real OTP arrives, Reference ID is generated, and email/WhatsApp counselor alert arrives at `saitejadulam12345@gmail.com` / `919100777077`.
+   - Submit `/find-a-tutor` → confirm Turnstile passes, real OTP arrives, Reference ID is generated, and email/WhatsApp counselor alert arrives at `<confirmed business mailbox>` / `919100777077`.
    - Submit `/become-a-tutor` + upload a PDF/JPG → confirm the file appears in Cloudflare R2 under `private/...` and opens inside `/admin/tutors/[id]`.
    - Verify `/admin/analytics` records page views, scroll depth, form steps, and submissions.
 
@@ -170,9 +145,9 @@ After adding the environment variables in Vercel:
 | `DATABASE_URL` | Prisma Postgres (Vercel Storage) |
 | `ADMIN_SESSION_SECRET` | Admin JWT cookie signing (>= 32 chars) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical SEO URL, sitemaps, and CRM alert links |
-| `COUNSELOR_ALERT_EMAIL`, `COUNSELOR_ALERT_WHATSAPP` | `saitejadulam12345@gmail.com`, `919100777077` |
+| `COUNSELOR_ALERT_EMAIL`, `COUNSELOR_ALERT_WHATSAPP` | `<confirmed business mailbox>`, `919100777077` |
 | `STORAGE_PROVIDER`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Cloudflare R2 / AWS S3 private document storage |
-| `OTP_PROVIDER`, `OTP_FALLBACK_PROVIDER`, `ALLOW_DEMO_OTP_PREVIEW` | `twilio_verify` / `whatsapp_cloud` (remove demo preview in prod) |
+| `OTP_PROVIDER`, `OTP_FALLBACK_PROVIDER` | `twilio_verify` / `whatsapp_cloud` (remove demo preview in prod) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`, `TWILIO_VERIFY_CHANNEL` | Twilio Verify SMS/WhatsApp OTP |
 | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_COUNSELOR_TEMPLATE_NAME` | Meta WhatsApp Cloud API OTP & alerts |
 | `NOTIFICATION_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Counselor email & WhatsApp alerts |

@@ -1,3 +1,4 @@
+import { publicSiteUrl } from "../../src/lib/constants";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateTutorMatch } from "../../src/lib/matching";
@@ -12,6 +13,13 @@ import { hasValidMagicSignature } from "../../src/lib/adapters/storage";
 import { computeBehaviorMetrics } from "../../src/lib/analytics-aggregate";
 import { checkRateLimit } from "../../src/lib/rate-limit";
 import { verifyTurnstileToken } from "../../src/lib/turnstile";
+
+test("public URLs stay on the deployed origin unless configured with HTTPS", () => {
+  for (const url of [undefined, "bad", "http://localhost:3000", "https://localhost", "https://127.0.0.1:8080", "https://[::1]"]) {
+    assert.equal(publicSiteUrl(url), "https://tutorintown.vercel.app");
+  }
+  assert.equal(publicSiteUrl("https://tutors.example.org/home?x=1"), "https://tutors.example.org");
+});
 
 test("normalizeIndianMobile cleans +91 and leading zero", () => {
   assert.equal(normalizeIndianMobile("+91 98480-11001"), "9848011001");
@@ -152,6 +160,7 @@ test("tutorRegistrationSchema validates full tutor payload", () => {
   assert.equal(parsed.success, true);
   if (parsed.success) {
     assert.equal(parsed.data.mobile, "9848012345");
+    assert.equal(tutorRegistrationSchema.safeParse({ ...parsed.data, consentAccepted: false }).success, false);
   }
 });
 

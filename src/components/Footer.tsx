@@ -7,6 +7,7 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/constants";
 import { SubscribeBox } from "./SubscribeBox";
+import { FooterGroup } from "./FooterGroup";
 
 export function Footer() {
   const whatsappHref = buildWhatsAppUrl(
@@ -18,9 +19,9 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
         <SubscribeBox />
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 md:gap-10">
         {/* Brand Column */}
-        <div>
+        <div className="max-md:mb-6">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-10 h-10 rounded-xl bg-[#FF6B1A] text-white flex items-center justify-center">
               <GraduationCap className="w-6 h-6" />
@@ -56,13 +57,13 @@ export function Footer() {
               <MessageCircle className="w-4 h-4 text-emerald-400" />
               WhatsApp Support (24h SLA)
             </a>
-            <a
+            {BRAND.email && (<a
               href={`mailto:${BRAND.email}`}
               className="flex items-center gap-2 hover:text-white transition"
             >
               <Mail className="w-4 h-4 text-[#FF6B1A]" />
               {BRAND.email}
-            </a>
+            </a>)}
             <div className="flex items-center gap-2 text-slate-400">
               <MapPin className="w-4 h-4 text-[#FF6B1A]" />
               Hyderabad, Telangana
@@ -71,10 +72,7 @@ export function Footer() {
         </div>
 
         {/* Platform */}
-        <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
-            Quick Links
-          </h3>
+        <FooterGroup title="Quick Links">
           <ul className="space-y-2.5 text-sm">
             <li>
               <Link href="/find-a-tutor" className="hover:text-white transition">
@@ -117,13 +115,10 @@ export function Footer() {
               </Link>
             </li>
           </ul>
-        </div>
+        </FooterGroup>
 
         {/* Hyderabad Local SEO */}
-        <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
-            Hyderabad Zones
-          </h3>
+        <FooterGroup title="Hyderabad Zones">
           <ul className="space-y-2 text-sm">
             {HYDERABAD_LOCALITIES.slice(0, 7).map((loc) => (
               <li key={loc.slug}>
@@ -148,13 +143,10 @@ export function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </FooterGroup>
 
         {/* Policies & Compliance */}
-        <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
-            Policies &amp; Safety
-          </h3>
+        <FooterGroup title="Policies & Safety">
           <ul className="space-y-2.5 text-sm">
             <li>
               <Link href="/legal/privacy-policy" className="hover:text-white transition">
@@ -190,7 +182,7 @@ export function Footer() {
             Parent addresses, phone numbers, and tutor ID proofs are strictly
             admin-protected and never listed publicly.
           </div>
-        </div>
+        </FooterGroup>
       </div>
 
       <div className="border-t border-white/10 py-5 px-4 text-center text-xs text-slate-400">

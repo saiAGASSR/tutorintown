@@ -1,0 +1,27 @@
+.art { width: 100%; height: 100%; overflow: visible; }
+@keyframes lift {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-5px) rotate(7deg); }
+}
+@keyframes sparkle {
+  from { scale: .65; opacity: .6; }
+  65% { scale: 1.07; opacity: 1; }
+}
+@keyframes sketch {
+  from { stroke-dashoffset: .9; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float, .spark {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  :global(.is-revealed) .art {
+    --start: calc(var(--delay, 0ms) + 165ms);
+  }
+  :global(.is-revealed) .float { animation: lift .92s ease-in-out var(--start); }
+  :global(.is-revealed) .spark { animation: sparkle .52s ease-out var(--start) backwards; }
+  :global(.is-revealed) .write { stroke-dasharray: 1; animation: sketch .8s ease-out var(--start) backwards; }
+  @media (hover: hover) {
+    :global(.group:hover) .float { animation: lift 1.7s ease-in-out infinite; }
+  }
+}

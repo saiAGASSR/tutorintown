@@ -357,11 +357,14 @@
   .voice-switch { padding: 0; }
   .voice-switch span { display: none; }
 }
+@media (width < 26rem) {
+  .site-header:has(.voice-switch) .header-call { display: none; }
+}
 @media (width < 23rem) {
-  .site-header:has(.voice-switch) > div,
-  .site-header:has(.voice-switch) > div > div { gap: 4px; }
-  .site-header:has(.voice-switch) .group { gap: .25rem; }
-  .site-header:has(.voice-switch) .group span:last-child { font-size: 1rem; }
+  .site-header > div,
+  .site-header > div > div { gap: 4px; }
+  .site-header .group { gap: .25rem; }
+  .site-header .group span:last-child { font-size: 1rem; }
 }
 
 .voice-bars { display: flex; height: 15px; align-items: center; gap: 2px; }

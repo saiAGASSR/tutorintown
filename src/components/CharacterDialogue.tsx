@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { useReadAloud } from "./useReadAloud";
 import { scripts, type Scene, type Speaker } from "./dialogueLines";
@@ -46,12 +46,10 @@ export function VoiceSwitch() {
 // The two class badges share a single script and always show matching lines.
 export function useDialogue(scene: Scene, badge?: Speaker) {
   const player = useConversation();
-  const { schedule } = player;
+  const { register } = player;
+  const ref = useRef<HTMLSpanElement>(null);
   // A pop-up can appear or fold away after scrolling has already stopped.
-  useEffect(() => {
-    schedule();
-    return schedule;
-  }, [schedule]);
+  useEffect(() => register(ref.current!, scene), [register, scene]);
   const selected = player.scene === scene;
   const turn = selected ? player.index : 0;
   const index = badge ? turn - turn % 2 + (badge === "teacher" ? 1 : 0) : turn;
@@ -60,7 +58,7 @@ export function useDialogue(scene: Scene, badge?: Speaker) {
   const talking = current && player.busy;
   const who = speaker === "teacher" ? "Tutor" : "Student";
   const bubble = (
-    <span className={`speech speech-${speaker}`} data-dialogue={scene} data-visible={current} data-speaking={talking}>
+    <span ref={ref} className={`speech speech-${speaker}`} data-dialogue={scene} data-visible={current} data-speaking={talking}>
       <button
         type="button"
         className="speech-button"

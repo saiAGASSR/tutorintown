@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { GraduationCap, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { BRAND } from "@/lib/constants";
 import { VoiceSwitch } from "./CharacterDialogue";
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -28,6 +29,9 @@ export function Navbar() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeMenu() { setMobileOpen(false); }
+    desktop.addEventListener("change", closeMenu);
     function closeOutside(event: Event) {
       if (event.target instanceof Node && !header.current?.contains(event.target)) {
         setMobileOpen(false);
@@ -44,6 +48,7 @@ export function Navbar() {
     document.addEventListener("focusin", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
+      desktop.removeEventListener("change", closeMenu);
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("focusin", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
@@ -65,7 +70,7 @@ export function Navbar() {
 
   return (
     <header ref={header} className="site-header sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-[0_1px_0_#171b3612]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-[4.75rem] flex items-center justify-between gap-2 whitespace-nowrap">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-16 lg:h-[4.75rem] flex items-center justify-between gap-2 whitespace-nowrap">
         <Link href="/" transitionTypes={["return"]} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 shrink-0 group">
           <span className="size-10 rounded-[14px] bg-brand-orange text-white grid place-items-center shadow-sm group-hover:bg-brand-orange-hover motion-safe:group-hover:-rotate-12 transition-transform duration-300">
             <GraduationCap className="size-6" />
@@ -79,15 +84,16 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 xl:gap-4 ml-auto lg:ml-0 shrink-0">
           {pathname === "/" && <VoiceSwitch />}
+          <FloatingWhatsApp inHeader />
           <Link href="/admin/login" title="Admin Portal"
             className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-indigo px-2 py-3 rounded-lg hover:bg-slate-100 transition-colors">
             <ShieldCheck className="size-4" />
             Staff
           </Link>
           <a href={phoneHref} aria-label={`Call ${BRAND.phone}`}
-            className="btn-smooth inline-flex items-center justify-center gap-2 rounded-full bg-indigo-50 text-brand-indigo size-11 sm:w-auto sm:px-4 sm:bg-brand-indigo sm:hover:bg-brand-indigo-dark sm:text-white text-sm font-bold lg:max-xl:w-11 lg:max-xl:px-0">
+            className="header-call btn-smooth inline-flex items-center justify-center gap-2 rounded-full bg-indigo-50 text-brand-indigo size-11 md:w-auto md:px-4 md:bg-brand-indigo md:hover:bg-brand-indigo-dark md:text-white text-sm font-bold lg:max-xl:w-11 lg:max-xl:px-0">
             <Phone className="size-[18px]" />
-            <span className="hidden sm:inline lg:max-xl:hidden">{BRAND.phone}</span>
+            <span className="hidden md:inline lg:max-xl:hidden">{BRAND.phone}</span>
           </a>
         </div>
 

@@ -21,7 +21,7 @@ const LEGAL_DOCS: Record<
       },
       {
         heading: "3. Consent, Retention & Data Deletion",
-        body: `Marketing communications require explicit opt-in consent. Parents or tutors may request data correction or deletion by emailing ${BRAND.email}, subject to statutory and active-placement record obligations.`,
+        body: `Marketing communications require explicit opt-in consent. Parents or tutors may request data correction or deletion by contacting ${BRAND.email || BRAND.phone}, subject to statutory and active-placement record obligations.`,
       },
     ],
   },
@@ -77,7 +77,7 @@ const LEGAL_DOCS: Record<
       },
       {
         heading: "2. Fee & Refund Clarity",
-        body: "Any applicable consultancy advance or fee adjustment is settled transparently according to the confirmed placement record and classes delivered.",
+        body: "The seven-day offer covers finding another tutor. It does not guarantee a cash refund. There is no published fixed refund amount or payment deadline. Before paying, ask your counselor to confirm in writing how much you would receive, how completed lessons affect the amount and when and how it would be paid. For an existing placement, contact us with your reference number.",
       },
     ],
   },

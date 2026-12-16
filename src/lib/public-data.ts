@@ -1,36 +1,6 @@
 import { prisma } from "./prisma";
 import { HYDERABAD_LOCALITIES } from "./constants";
 
-const FALLBACK_REVIEWS = [
-  {
-    id: "rev-1",
-    authorName: "Sridevi R.",
-    authorRole: "Parent — Class 9 CBSE",
-    locality: "Kondapur, Hyderabad",
-    rating: 5,
-    quote:
-      "Instead of getting random calls, Tutor In Town verified our daughter's Maths requirement and arranged a calm, patient tutor within 24 hours.",
-  },
-  {
-    id: "rev-2",
-    authorName: "Raghavendra K.",
-    authorRole: "Parent — Class 12 Physics & Maths",
-    locality: "Miyapur, Hyderabad",
-    rating: 5,
-    quote:
-      "The demo session gave us complete confidence. Regular follow-ups after classes started made all the difference.",
-  },
-  {
-    id: "rev-3",
-    authorName: "Meenakshi V.",
-    authorRole: "Parent — Class 5 ICSE",
-    locality: "Kukatpally, Hyderabad",
-    rating: 5,
-    quote:
-      "Very transparent and respectful of privacy. Our home address and contact details were never exposed publicly.",
-  },
-];
-
 const FALLBACK_FAQS = [
   {
     id: "faq-1",
@@ -65,7 +35,7 @@ const FALLBACK_FAQS = [
     category: "TUTOR",
     question: "How does Tutor In Town verify tutors?",
     answer:
-      "Every tutor submits government ID, highest qualification certificates, and experience proof for private staff review before matching.",
+      "Every tutor submits government ID, highest qualification certificates and, where available, experience proof for private staff review before matching.",
   },
   {
     id: "faq-6",
@@ -113,7 +83,15 @@ export async function getPublicHomeData() {
         orderBy: { locality: "asc" },
       }),
       prisma.review.findMany({
-        where: { status: "APPROVED" },
+        // The original seed marked sample testimonials as approved.
+        where: {
+          status: "APPROVED",
+          NOT: [
+            { authorName: "Sridevi R.", quote: { startsWith: "Instead of getting flooded" } },
+            { authorName: "Raghavendra K.", quote: { startsWith: "The demo session gave us full confidence" } },
+            { authorName: "Meenakshi V.", quote: { startsWith: "Very transparent and respectful of privacy" } },
+          ],
+        },
         orderBy: { createdAt: "desc" },
         take: 6,
       }),
@@ -125,13 +103,13 @@ export async function getPublicHomeData() {
 
     return {
       areas: areas.length > 0 ? areas : FALLBACK_AREAS,
-      reviews: reviews.length > 0 ? reviews : FALLBACK_REVIEWS,
+      reviews,
       faqs: faqs.length > 0 ? faqs : FALLBACK_FAQS,
     };
   } catch {
     return {
       areas: FALLBACK_AREAS,
-      reviews: FALLBACK_REVIEWS,
+      reviews: [],
       faqs: FALLBACK_FAQS,
     };
   }

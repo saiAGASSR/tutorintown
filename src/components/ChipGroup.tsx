@@ -44,7 +44,7 @@ export function ChipGroup({
               type="button"
               onClick={() => toggle(item)}
               aria-pressed={active}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-all duration-200 ease-out hover:scale-[1.04] active:scale-[0.97] ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition duration-200 ease-out motion-safe:hover:scale-[1.04] motion-safe:active:scale-[0.97] ${
                 active
                   ? "bg-[#3B43DC] text-white border-[#3B43DC] shadow-sm"
                   : "bg-white text-slate-700 border-slate-300 hover:border-[#3B43DC]"

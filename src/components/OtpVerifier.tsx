@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { trackEvent } from "@/lib/analytics-client";
 
@@ -34,29 +34,29 @@ export function OtpVerifier({
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  // Reset verification if mobile number changes
-  useEffect(() => {
-    if (verified) {
-      onVerifiedChange(false);
-    }
-    setSentOnce(false);
-    setDevCode(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobile]);
+  const [channel, setChannel] = useState("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
 
   async function handleSendOtp() {
     setError(null);
     setSending(true);
+    const controller = new AbortController();
+    request.current = controller;
     try {
       const res = await fetch("/api/otp/send", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mobile, purpose }),
       });
       const data = await res.json();
+      if (controller.signal.aborted) return;
       if (!res.ok) {
         setError(data.error || "Could not send OTP");
       } else {
+        onOtpCodeChange("");
+        setChannel(data.channel);
         setSentOnce(true);
         setCooldown(30);
         setDevCode(data.devPreviewCode || null);
@@ -77,13 +77,17 @@ export function OtpVerifier({
   async function handleVerifyOtp() {
     setError(null);
     setVerifying(true);
+    const controller = new AbortController();
+    request.current = controller;
     try {
       const res = await fetch("/api/otp/verify", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mobile, purpose, code: otpCode }),
       });
       const data = await res.json();
+      if (controller.signal.aborted) return;
       if (!res.ok) {
         setError(data.error || "Invalid OTP");
         onVerifiedChange(false);
@@ -121,7 +125,7 @@ export function OtpVerifier({
         ) : (
           <button
             type="button"
-            disabled={sending || cooldown > 0 || mobile.replace(/\D/g, "").length < 10}
+            disabled={sending || verifying || cooldown > 0 || mobile.replace(/\D/g, "").length < 10}
             onClick={handleSendOtp}
             className="rounded-lg bg-[#3B43DC] hover:bg-[#282FA8] disabled:opacity-50 text-white px-3.5 py-1.5 text-xs font-bold transition"
           >
@@ -138,7 +142,7 @@ export function OtpVerifier({
 
       {devCode && !verified && (
         <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
-          <strong>Dev OTP Preview:</strong>{" "}
+          <strong>Test code only. No SMS was sent.</strong>{" "}
           <button
             type="button"
             onClick={() => onOtpCodeChange(devCode)}
@@ -146,24 +150,27 @@ export function OtpVerifier({
           >
             {devCode}
           </button>{" "}
-          (click to auto-fill)
+          (tap to fill)
         </div>
       )}
 
+      {!verified && sentOnce && !devCode && (
+        <p role="status" className="text-sm">Check {channel === "sms" ? "your text messages" : channel === "call" ? "your phone for a call" : "WhatsApp"} for the code.</p>
+      )}
       {!verified && sentOnce && (
         <div className="flex items-center gap-2">
           <input
             type="text"
-            inputMode="numeric"
+            inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit OTP"
             maxLength={6}
             value={otpCode}
             onChange={(e) => onOtpCodeChange(e.target.value.replace(/\D/g, ""))}
-            placeholder="Enter 6-digit OTP"
-            className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-[#3B43DC]"
+            placeholder="6 digits"
+            className="min-w-0 w-full flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-[#3B43DC]"
           />
           <button
             type="button"
-            disabled={verifying || otpCode.length !== 6}
+            disabled={sending || verifying || otpCode.length !== 6}
             onClick={handleVerifyOtp}
             className="rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] disabled:opacity-50 text-white px-4 py-2 text-xs font-bold transition"
           >
@@ -172,7 +179,7 @@ export function OtpVerifier({
         </div>
       )}
 
-      {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm font-medium text-red-700">{error} <a href="/contact" className="underline">Get help</a></p>}
     </div>
   );
 }

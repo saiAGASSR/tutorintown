@@ -51,10 +51,11 @@ export function SearchableSelect({
 
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-left hover:border-[#3B43DC] focus:outline-none focus:ring-2 focus:ring-[#3B43DC]"
       >
-        <span className={value ? "text-[#171B36] font-medium" : "text-slate-400"}>
+        <span className={value ? "text-[#171B36] font-medium" : "text-slate-500"}>
           {value || placeholder}
         </span>
         <span className="flex items-center gap-1 shrink-0">
@@ -83,7 +84,7 @@ export function SearchableSelect({
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+        <div className="select-menu absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50">
             <Search className="w-4 h-4 text-slate-400 shrink-0" />
             <input
@@ -91,7 +92,7 @@ export function SearchableSelect({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${label.toLowerCase()}...`}
-              className="w-full bg-transparent text-sm focus:outline-none"
+              className="min-w-0 w-full bg-transparent text-sm focus:outline-none"
               autoFocus
             />
           </div>

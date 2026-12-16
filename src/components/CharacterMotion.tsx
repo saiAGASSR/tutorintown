@@ -56,7 +56,9 @@ export function CharacterMotion({ children, className }: {
   useEffect(() => {
     const scene = ref.current;
     if (!scene || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(entries => {
+      // A fast scroll can cross several thresholds before one callback.
+      const entry = entries[entries.length - 1];
       if (entry.intersectionRatio >= 0.55) scene.classList.add("performing");
       if (!entry.isIntersecting) scene.classList.remove("performing");
     }, { rootMargin: "-80px 0px 0px", threshold: [0, 0.55] });

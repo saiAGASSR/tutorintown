@@ -54,13 +54,16 @@ export function Storybook() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Observe the stationary frame even when animations are disabled. The
     // book still needs to reset if the visitor changes settings and scrolls.
-    const observer = new IntersectionObserver(([entry]) => {
+    const openAt = 0.5;
+    const observer = new IntersectionObserver(entries => {
+      // A fast scroll can cross several thresholds before one callback.
+      const entry = entries[entries.length - 1];
       if (!entry.isIntersecting) setPhase("closed");
       else if (reduced.matches) setPhase("open");
-      else if (entry.intersectionRatio >= .45) {
+      else if (entry.intersectionRatio >= openAt) {
         setPhase(current => current === "closed" ? "opening" : current);
       }
-    }, { rootMargin: "-64px 0px 0px", threshold: [0, .45] });
+    }, { rootMargin: "-64px 0px 0px", threshold: [0, openAt] });
     function finishTurn() {
       if (reduced.matches) setPhase(current => current === "closed" ? current : "open");
     }

@@ -1,11 +1,25 @@
+export function publicSiteUrl(configured?: string) {
+  const fallback = "https://tutorintown.vercel.app";
+  try {
+    const url = new URL(configured || fallback);
+    if (url.protocol !== "https:" || !url.hostname.includes(".") ||
+      /(^|\.)localhost\.?$|^127\.|^0\.0\.0\.0$/.test(url.hostname)) return fallback;
+    return url.origin;
+  } catch {
+    return fallback;
+  }
+}
+
+const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
+
 export const BRAND = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "Tutor In Town",
   tagline: "Verified Home & Online Tutors in Hyderabad",
   city: "Hyderabad",
   phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 91007 77077",
   whatsappDigits: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919100777077",
-  email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "saitejadulam12345@gmail.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  email: /^[^\s@]+@[^\s@]+\.[a-z]+$/i.test(supportEmail) && !/@(gmail\.com|googlemail\.com|example\.com)$/i.test(supportEmail) ? supportEmail : undefined,
+  siteUrl: publicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   slaHours: 24,
   replacementDays: 7,
 } as const;

@@ -24,6 +24,7 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/constants";
 import { SearchableSelect } from "./SearchableSelect";
+import { MultiSelect } from "./MultiSelect";
 import { ChipGroup } from "./ChipGroup";
 import { WizardProgress } from "./WizardProgress";
 import { OtpVerifier } from "./OtpVerifier";
@@ -109,9 +110,9 @@ export function TutorRegistrationWizard() {
   const [grades, setGrades] = useState<string[]>([]);
   const [boards, setBoards] = useState<string[]>([]);
   const [languages, setLanguages] = useState<string[]>(["English"]);
-  const [totalExpYears, setTotalExpYears] = useState("2");
-  const [homeTuitionExpYears, setHomeTuitionExpYears] = useState("1");
-  const [onlineExpYears, setOnlineExpYears] = useState("1");
+  const [totalExpYears, setTotalExpYears] = useState("0");
+  const [homeTuitionExpYears, setHomeTuitionExpYears] = useState("0");
+  const [onlineExpYears, setOnlineExpYears] = useState("0");
 
   const [availableDays, setAvailableDays] = useState<string[]>([
     "Mon",
@@ -157,7 +158,7 @@ export function TutorRegistrationWizard() {
       if (fullName.trim().length < 2) return "Enter your full name.";
       if (mobile.replace(/\D/g, "").length < 10)
         return "Enter a valid 10-digit mobile number.";
-      if (!otpVerified && otpCode.length !== 6)
+      if (!otpVerified)
         return "Please verify your mobile number via OTP.";
       if (!email.includes("@")) return "Enter a valid email address.";
       if (!locality.trim()) return "Select your primary locality in Hyderabad.";
@@ -180,7 +181,7 @@ export function TutorRegistrationWizard() {
       if (shortBio.trim().length < 20)
         return "Write at least 20 characters in your short teaching bio.";
       if (!consentAccepted)
-        return "Please accept the accuracy and background verification consent.";
+        return "Please agree to the Tutor Terms, Privacy Policy and document checks.";
       return null;
     }
     return null;
@@ -205,6 +206,7 @@ export function TutorRegistrationWizard() {
 
   async function handleProfileSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (step < 3) return handleNext();
     const err = validateStep(3);
     if (err) {
       setError(err);
@@ -245,10 +247,10 @@ export function TutorRegistrationWizard() {
           availableDays,
           availableTimeSlots,
           startAvailability,
-          expectedFeeMin: expectedFeeMin ? Number(expectedFeeMin) : "",
-          expectedFeeMax: expectedFeeMax ? Number(expectedFeeMax) : "",
+          expectedFeeMin: expectedFeeMin ? Number(expectedFeeMin) : undefined,
+          expectedFeeMax: expectedFeeMax ? Number(expectedFeeMax) : undefined,
           feeUnit,
-          internalMinFee: internalMinFee ? Number(internalMinFee) : "",
+          internalMinFee: internalMinFee ? Number(internalMinFee) : undefined,
           shortBio,
           methodology,
           preferredStudentType,
@@ -260,6 +262,11 @@ export function TutorRegistrationWizard() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.requiresVerification) {
+          setOtpVerified(false);
+          setOtpCode("");
+          setStep(1);
+        }
         setError(data.error || "Unable to register tutor profile");
       } else {
         submittedRef.current = true;
@@ -558,14 +565,14 @@ export function TutorRegistrationWizard() {
                     required
                     inputMode="tel"
                     value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
+                    onChange={(e) => { setOtpVerified(false); setOtpCode(""); setMobile(e.target.value); }}
                     placeholder="10-digit mobile"
                     className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                   />
                 </div>
               </div>
 
-              <OtpVerifier
+              <OtpVerifier key={mobile}
                 mobile={mobile}
                 purpose="TUTOR_REG"
                 otpCode={otpCode}
@@ -675,6 +682,8 @@ export function TutorRegistrationWizard() {
                 </div>
               </div>
 
+              <details className="rounded-2xl border border-slate-200 px-4 pb-2">
+                <summary className="cursor-pointer py-3 text-sm font-semibold text-brand-indigo">Pincode and other travel areas (optional)</summary>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -690,13 +699,13 @@ export function TutorRegistrationWizard() {
                 </div>
               </div>
 
-              <ChipGroup
-                label="Reachable Localities in Hyderabad"
+              <MultiSelect
+                label="Other areas you can travel to (optional)"
                 options={localityNames}
                 selected={reachableLocalities}
                 onChange={setReachableLocalities}
-                helperText="Where you can travel for home visits"
               />
+              </details>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-2">
@@ -785,7 +794,7 @@ export function TutorRegistrationWizard() {
                 </div>
               </div>
 
-              <ChipGroup
+              <MultiSelect
                 label="Subjects You Teach"
                 required
                 options={SUBJECT_OPTIONS}
@@ -793,7 +802,7 @@ export function TutorRegistrationWizard() {
                 onChange={setSubjects}
               />
 
-              <ChipGroup
+              <MultiSelect
                 label="Classes / Grades"
                 required
                 options={CLASS_GRADES}
@@ -801,7 +810,7 @@ export function TutorRegistrationWizard() {
                 onChange={setGrades}
               />
 
-              <ChipGroup
+              <MultiSelect
                 label="Boards / Curricula"
                 required
                 options={ACADEMIC_BOARDS}
@@ -875,7 +884,7 @@ export function TutorRegistrationWizard() {
                 onChange={setAvailableDays}
               />
 
-              <ChipGroup
+              <MultiSelect
                 label="Available Time Slots"
                 required
                 options={TIME_SLOT_OPTIONS}
@@ -883,7 +892,9 @@ export function TutorRegistrationWizard() {
                 onChange={setAvailableTimeSlots}
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <details className="rounded-2xl border border-slate-200 px-4 pb-4">
+                <summary className="cursor-pointer py-3 text-sm font-semibold text-brand-indigo">Add your rates (optional)</summary>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Fee Min (INR)
@@ -936,6 +947,7 @@ export function TutorRegistrationWizard() {
                   />
                 </div>
               </div>
+              </details>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -994,13 +1006,13 @@ export function TutorRegistrationWizard() {
               <label className="flex items-start gap-2.5 text-xs text-slate-700 pt-1">
                 <input
                   type="checkbox"
+                  required
                   checked={consentAccepted}
                   onChange={(e) => setConsentAccepted(e.target.checked)}
                   className="mt-0.5 rounded border-slate-300 text-[#FF6B1A]"
                 />
                 <span>
-                  I declare all profile details are accurate, consent to document
-                  verification by {BRAND.name}, and agree to the{" "}
+                  I confirm my profile is accurate and consent to document checks by {BRAND.name}. I agree to the{" "}
                   <Link
                     href="/legal/tutor-terms"
                     target="_blank"

@@ -22,7 +22,7 @@ export function WizardProgress({ step, labels }: { step: number; labels: string[
       role="group"
       aria-label={`${status}, ${labels[step - 1]}`}
       tabIndex={-1}
-      className="mb-5 sm:mb-7 scroll-mt-20 lg:scroll-mt-24 rounded-md focus:outline-none"
+      className="mb-5 sm:mb-7 scroll-mt-4 rounded-md focus:outline-none"
     >
       <div aria-hidden="true" className="sm:hidden flex justify-between gap-2 mb-2 text-sm font-bold">
         <span className="text-brand-indigo">{labels[step - 1]}</span>

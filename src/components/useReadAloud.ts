@@ -25,6 +25,18 @@ function createPlayer(publish: (value: typeof initial) => void) {
   let faces: SVGElement[] = [];
   let reaction: Animation[] = [];
   const positions = new Map<Scene, number>();
+  const bubbles = new Map<HTMLElement, Scene>();
+
+  // Only mounted characters participate. In particular, scrolling through a
+  // directory or a long form shouldn't search the whole page on each frame.
+  function register(bubble: HTMLElement, scene: Scene) {
+    bubbles.set(bubble, scene);
+    schedule();
+    return () => {
+      bubbles.delete(bubble);
+      schedule();
+    };
+  }
 
   function update(changes: Partial<typeof initial>) {
     state = { ...state, ...changes };
@@ -72,7 +84,7 @@ function createPlayer(publish: (value: typeof initial) => void) {
 
     function perform(track?: HTMLAudioElement) {
       if (generation !== id) return;
-      const speech = document.querySelector<HTMLElement>(`[data-dialogue="${scene}"]`);
+      const speech = Array.from(bubbles.keys()).find(node => bubbles.get(node) === scene);
       const stage = speech?.closest(".class-greeting") ?? speech?.parentElement;
       if (!stage) return;
       faces = Array.from(stage.querySelectorAll<SVGElement>("[data-face]"));
@@ -165,9 +177,9 @@ function createPlayer(publish: (value: typeof initial) => void) {
     let best: Scene | null = null;
     let distance = Infinity;
     if (!document.hidden) {
-      for (const bubble of document.querySelectorAll<HTMLElement>("[data-dialogue]")) {
-        const scene = bubble.dataset.dialogue as Scene;
-        const rect = bubble.parentElement!.getBoundingClientRect();
+      for (const [bubble, scene] of bubbles) {
+        if (!bubble.parentElement) continue;
+        const rect = bubble.parentElement.getBoundingClientRect();
         const faceY = rect.top + rect.height * .36;
         if (faceY < 64 || faceY > window.innerHeight - 12) continue;
         const d = Math.abs(faceY - window.innerHeight * .48);
@@ -192,7 +204,7 @@ function createPlayer(publish: (value: typeof initial) => void) {
   }
 
   function schedule() {
-    if (watching && !pending) pending = requestAnimationFrame(check);
+    if (watching && !pending && (bubbles.size || state.scene)) pending = requestAnimationFrame(check);
   }
 
   function watch() {
@@ -220,7 +232,7 @@ function createPlayer(publish: (value: typeof initial) => void) {
       reduced.removeEventListener("change", resetFaces);
     };
   }
-  return { say, toggle, watch, schedule };
+  return { say, toggle, watch, register };
 }
 
 export function useReadAloud() {

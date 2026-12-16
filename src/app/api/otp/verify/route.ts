@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyOtpSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { verifyAndConsumeOtp } from "@/lib/adapters/otp";
+import { verifyAndConsumeOtp, rememberVerification } from "@/lib/adapters/otp";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request.headers);
@@ -28,14 +28,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const check = await verifyAndConsumeOtp(
-    parsed.data.mobile,
-    parsed.data.purpose,
-    parsed.data.code
-  );
-  if (!check.valid) {
-    return NextResponse.json({ error: check.reason }, { status: 400 });
+  try {
+    const { mobile, purpose, code } = parsed.data;
+    const check = await verifyAndConsumeOtp(mobile, purpose, code);
+    if (!check.valid) {
+      return NextResponse.json({ error: check.reason }, { status: 400 });
+    }
+    await rememberVerification(purpose, check.id);
+    return NextResponse.json({ ok: true, verified: true });
+  } catch {
+    return NextResponse.json({ error: "Verification is unavailable. Please try again." }, { status: 503 });
   }
-
-  return NextResponse.json({ ok: true, verified: true });
 }

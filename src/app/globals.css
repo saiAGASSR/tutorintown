@@ -14,6 +14,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Next scrolls to the first non-sticky page element on navigation. */
+html:has(.site-header) { scroll-padding-top: 4rem; }
+@media (width >= 64rem) {
+  html:has(.site-header) { scroll-padding-top: 4.75rem; }
+}
+
 body {
   background-color: #ffffff;
   color: #171b36;
@@ -29,13 +35,17 @@ body {
     background-color 260ms ease;
 }
 
-.card-interactive:hover {
-  transform: translateY(-5px) scale(1.012);
-  box-shadow: 0 22px 42px -14px rgba(23, 27, 54, 0.16);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card-interactive:hover {
+    transform: translateY(-5px) scale(1.012);
+    box-shadow: 0 22px 42px -14px rgba(23, 27, 54, 0.16);
+  }
 }
 
-.card-interactive:active {
-  transform: translateY(-1px) scale(1.005);
+@media (prefers-reduced-motion: no-preference) {
+  .card-interactive:active {
+    transform: translateY(-1px) scale(1.005);
+  }
 }
 
 .card-interactive-sm {
@@ -46,9 +56,11 @@ body {
     background-color 220ms ease;
 }
 
-.card-interactive-sm:hover {
-  transform: translateY(-3px) scale(1.01);
-  box-shadow: 0 14px 28px -12px rgba(23, 27, 54, 0.14);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card-interactive-sm:hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 14px 28px -12px rgba(23, 27, 54, 0.14);
+  }
 }
 
 .btn-smooth {
@@ -59,12 +71,16 @@ body {
     border-color 200ms ease;
 }
 
-.btn-smooth:hover {
-  transform: translateY(-2px) scale(1.02);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .btn-smooth:hover {
+    transform: translateY(-2px) scale(1.02);
+  }
 }
 
-.btn-smooth:active {
-  transform: translateY(0px) scale(0.98);
+@media (prefers-reduced-motion: no-preference) {
+  .btn-smooth:active {
+    transform: translateY(0px) scale(0.98);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,11 +90,6 @@ body {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .card-interactive:hover,
-  .card-interactive-sm:hover,
-  .btn-smooth:hover {
-    transform: none;
   }
 }
 
@@ -120,10 +131,10 @@ body {
   .public-main h1 {
     animation: rise 550ms var(--ease-out-soft) var(--delay, 0ms) backwards;
   }
-  .hero-copy > :nth-child(2) { --delay: 65ms; }
-  .hero-copy > :nth-child(3) { --delay: 130ms; }
-  .hero-copy > :nth-child(4) { --delay: 195ms; }
-  .hero-copy > :nth-child(5) { --delay: 260ms; }
+  .hero-copy > :nth-child(2) { --delay: 60ms; }
+  .hero-copy > :nth-child(3) { --delay: 205ms; }
+  .hero-copy > :nth-child(4) { --delay: 250ms; }
+  .hero-copy > :nth-child(5) { --delay: 290ms; }
   .hero-copy > :focus-within { animation-duration: 0s; animation-delay: 0s; }
 
   .lesson {
@@ -164,7 +175,13 @@ body {
     }
   }
 
-  .mobile-drawer { animation: drawer 240ms var(--ease-out-soft); }
+  .select-menu { animation: drawer 180ms var(--ease-out-soft); }
+  .mobile-drawer { animation: drawer 210ms var(--ease-out-soft); }
+  .mobile-drawer .nav-item {
+    animation: drawer 235ms var(--ease-out-soft) backwards;
+  }
+  .mobile-drawer .nav-item:nth-child(n+3) { animation-delay: 35ms; }
+  .mobile-drawer .nav-item:nth-child(n+6) { animation-delay: 70ms; }
   .wizard-panel { animation: rise 350ms var(--ease-out-soft); }
   .step-meter { transition: background-color 250ms ease; }
   .step-meter.is-current {
@@ -261,7 +278,7 @@ body {
 }
 
 .public-main :is(a, button, input, select, textarea) {
-  scroll-margin-block: 6rem;
+  scroll-margin-block: 1rem 6rem;
 }
 
 .home-hero, .learning-banner {
@@ -318,9 +335,66 @@ body {
   .lesson.is-playing .lesson-star {
     transform-box: fill-box;
     transform-origin: center;
-    animation: settle 520ms ease-out 490ms backwards, float-cap 3.2s ease-in-out 2;
+    animation: settle 520ms ease-out 490ms backwards, float-book 3.2s ease-in-out 2;
   }
   .lesson.is-playing .lesson-star:nth-child(even) {
     animation-delay: 740ms, -1.6s;
   }
+}
+
+@media (width < 48rem) {
+  .footer-links {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition: grid-template-rows 260ms ease, opacity 190ms ease, visibility 260ms;
+  }
+  .footer-links[data-expanded="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+  }
+  .footer-links ul { display: grid; gap: 0; }
+  .footer-links li { margin: 0; }
+  .footer-links a { display: flex; align-items: center; min-height: 44px; }
+  .public-main > section:is(.py-16, .py-14) { padding-block: 2.5rem; }
+  .public-main :where(h1, h2, h3) { text-wrap: balance; }
+}
+@media (pointer: coarse) {
+  :is(.public-main, footer) :is(input, select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+  :is(.public-main, footer) :is(input:not([type=checkbox],[type=radio]), select, button[aria-pressed], button[aria-expanded], button[type=submit], .select-menu button) {
+    min-height: 44px;
+  }
+}
+.chat-link { bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+
+.lesson-option {
+  display: flex;
+  flex-direction: column;
+  padding: .625rem;
+}
+.option-art {
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  height: clamp(7rem, 10vw, 9rem);
+  padding: .75rem;
+}
+.option-art svg { max-width: 14rem; }
+.option-copy {
+  padding: 1rem .7rem .7rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+@media (width < 40rem) {
+  .lesson-option { flex-direction: row; gap: .875rem; }
+  .option-art { width: 33%; height: auto; padding: .25rem; }
+  .option-copy { padding: .375rem .25rem .375rem 0; }
+  .option-copy p { line-height: 1.45; }
+  .option-copy span { padding-top: .5rem; }
+  .option-copy h3 { line-height: 1.3; }
 }

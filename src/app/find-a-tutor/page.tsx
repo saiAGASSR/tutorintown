@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
 import { ParentRequirementWizard } from "@/components/ParentRequirementWizard";
@@ -24,15 +23,7 @@ export default function FindATutorPage() {
       </LearningBanner>
 
       <section className="pt-6 pb-12 sm:pt-9 px-4 sm:px-6 bg-slate-50 min-h-[60vh]">
-        <Suspense
-          fallback={
-            <div className="max-w-3xl mx-auto rounded-3xl bg-white p-8 border border-slate-200 text-center text-sm text-slate-500">
-              Loading requirement form...
-            </div>
-          }
-        >
-          <ParentRequirementWizard />
-        </Suspense>
+        <ParentRequirementWizard />
       </section>
     </PublicShell>
   );

@@ -43,8 +43,16 @@ export function HeroVisual() {
     <div className="lesson relative mx-auto w-[83%] max-w-[25rem] md:w-[95%] lg:max-w-[30rem]">
       <svg className="lesson-sketches absolute inset-0 w-full overflow-visible pointer-events-none"
         viewBox="0 0 480 480" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <ellipse cx="240" cy="240" rx="274" ry="224" transform="rotate(-32 240 240)"
-          stroke="white" strokeOpacity=".35" strokeDasharray="4 9" strokeWidth="2" />
+        <g transform="rotate(-32 240 240)">
+          <ellipse cx="240" cy="240" rx="274" ry="224"
+            stroke="white" strokeOpacity=".38" strokeDasharray="4 9" strokeWidth="2" />
+          <g className="lesson-orbit">
+            <circle cx="514" cy="240" r="6" fill="#88f3d4" />
+            <circle cx="509" cy="198" r="3" fill="white" />
+            <circle cx="-34" cy="240" r="5" fill="#ffb25b" />
+            <circle cx="-31" cy="273" r="2.5" fill="white" />
+          </g>
+        </g>
         <g strokeWidth="3.5">
           <path className="lesson-star" d="M8 100Q8 119 25 122Q7 123 5 143Q5 124 -12 121Q5 119 8 100Z"
             stroke="#ffda78" fill="#ffda78" />

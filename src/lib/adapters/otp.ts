@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { cookies } from "next/headers";
 import type { OtpPurpose } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -14,12 +15,16 @@ function hashOtpCode(mobile: string, code: string): string {
 }
 
 export function isDevOtpMode(): boolean {
-  const provider = process.env.OTP_PROVIDER || "dev";
-  if (provider !== "dev") return false;
-  return (
-    process.env.NODE_ENV !== "production" ||
-    process.env.ALLOW_DEMO_OTP_PREVIEW === "true"
-  );
+  return process.env.NODE_ENV !== "production" && (process.env.OTP_PROVIDER || "dev") === "dev";
+}
+
+export function hasDeliveryProvider() {
+  const env = process.env;
+  if (isDevOtpMode()) return true;
+  if (env.OTP_PROVIDER === "twilio_verify") {
+    return Boolean(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_VERIFY_SERVICE_SID);
+  }
+  return env.OTP_PROVIDER === "whatsapp_cloud" && Boolean(env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_ACCESS_TOKEN);
 }
 
 function toE164Indian(mobile: string): string {
@@ -169,8 +174,8 @@ async function dispatchOtpProvider(
   expiresAt: Date
 ): Promise<{ devPreviewCode?: string }> {
   if (provider === "dev") {
-    console.info(`[DEV OTP] ${purpose} for ${mobile}: ${code}`);
-    return isDevOtpMode() ? { devPreviewCode: code } : {};
+    if (!isDevOtpMode()) throw new Error("Preview codes are disabled");
+    return { devPreviewCode: code };
   }
 
   if (provider === "whatsapp_cloud") {
@@ -206,6 +211,7 @@ export async function issueOtp(
   mobile: string,
   purpose: OtpPurpose
 ): Promise<{ expiresAt: Date; devPreviewCode?: string; provider: string }> {
+  if (!hasDeliveryProvider()) throw new Error("OTP delivery is unavailable");
   const code = String(crypto.randomInt(100000, 999999));
   const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
   const primary = process.env.OTP_PROVIDER || "dev";
@@ -234,11 +240,8 @@ export async function issueOtp(
     );
     return { expiresAt, provider: primary, ...out };
   } catch (primaryErr) {
-    if (fallback && fallback !== primary) {
-      console.warn(
-        `[OTP] Primary "${primary}" failed, falling back to "${fallback}":`,
-        primaryErr
-      );
+    if (fallback && fallback !== "dev" && fallback !== primary) {
+      console.warn("OTP delivery failed. Trying the fallback provider.");
       const out = await dispatchOtpProvider(
         fallback,
         mobile,
@@ -256,18 +259,14 @@ export async function verifyAndConsumeOtp(
   mobile: string,
   purpose: OtpPurpose,
   code: string
-): Promise<{ valid: boolean; reason?: string }> {
+): Promise<{ valid: true; id: string } | { valid: false; reason: string }> {
+  if (!hasDeliveryProvider()) return { valid: false, reason: "Mobile verification is unavailable." };
   const record = await prisma.otpVerification.findFirst({
-    where: {
-      mobile,
-      purpose,
-      verifiedAt: null,
-      expiresAt: { gt: new Date() },
-    },
+    where: { mobile, purpose },
     orderBy: { createdAt: "desc" },
   });
 
-  if (!record) {
+  if (!record || record.verifiedAt || record.expiresAt <= new Date()) {
     return {
       valid: false,
       reason: "OTP expired or not requested. Request a new code.",
@@ -294,11 +293,7 @@ export async function verifyAndConsumeOtp(
       };
     }
 
-    await prisma.otpVerification.update({
-      where: { id: record.id },
-      data: { verifiedAt: new Date() },
-    });
-    return { valid: true };
+    return consume(record.id);
   }
 
   const expectedHash = hashOtpCode(mobile, code);
@@ -319,27 +314,35 @@ export async function verifyAndConsumeOtp(
     };
   }
 
-  await prisma.otpVerification.update({
-    where: { id: record.id },
-    data: { verifiedAt: new Date() },
-  });
-
-  return { valid: true };
+  return consume(record.id);
 }
 
-export async function hasRecentVerifiedOtp(
-  mobile: string,
-  purpose: OtpPurpose,
-  windowMinutes: number = 25
-): Promise<boolean> {
-  const since = new Date(Date.now() - windowMinutes * 60 * 1000);
-  const verified = await prisma.otpVerification.findFirst({
-    where: {
-      mobile,
-      purpose,
-      verifiedAt: { gt: since },
-    },
-    orderBy: { verifiedAt: "desc" },
+async function consume(id: string) {
+  const result = await prisma.otpVerification.updateMany({
+    where: { id, verifiedAt: null, attempts: { lt: MAX_VERIFY_ATTEMPTS }, expiresAt: { gt: new Date() } },
+    data: { verifiedAt: new Date() },
   });
-  return Boolean(verified);
+  return result.count === 1
+    ? { valid: true as const, id }
+    : { valid: false as const, reason: "Request a new verification code." };
+}
+
+// A recent verification belongs to this browser and this form purpose.
+// Keep the original code out of browser storage and out of server logs.
+export async function rememberVerification(purpose: OtpPurpose, id: string) {
+  (await cookies()).set("tit_verified_" + purpose, id, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
+    maxAge: 25 * 60, path: "/api",
+  });
+}
+
+export async function hasRecentVerifiedOtp(mobile: string, purpose: OtpPurpose) {
+  const id = (await cookies()).get("tit_verified_" + purpose)?.value;
+  if (!id || !hasDeliveryProvider()) return false;
+  const record = await prisma.otpVerification.findFirst({
+    where: { mobile, purpose },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, verifiedAt: true },
+  });
+  return record?.id === id && !!record.verifiedAt && record.verifiedAt.getTime() > Date.now() - 25 * 60_000;
 }

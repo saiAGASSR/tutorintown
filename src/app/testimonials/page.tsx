@@ -29,6 +29,7 @@ export default async function TestimonialsPage() {
       </LearningBanner>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {!reviews.length && <p className="md:col-span-3 text-center text-slate-600">There are no published reviews yet.</p>}
         {reviews.map((r) => (
           <div
             key={r.id}

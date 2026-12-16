@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     );
     if (!otpResult.valid) {
       return NextResponse.json(
-        { error: otpResult.reason || "Mobile OTP verification failed" },
+        { requiresVerification: true, error: otpResult.reason || "Mobile OTP verification failed" },
         { status: 400 }
       );
     }
