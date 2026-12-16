@@ -85,11 +85,11 @@ export function Navbar() {
         <div className="flex items-center gap-2 xl:gap-4 ml-auto lg:ml-0 shrink-0">
           {pathname === "/" && <VoiceSwitch />}
           <FloatingWhatsApp inHeader />
-          <Link href="/admin/login" title="Admin Portal"
+          <a href="/parent" title="Parent login"
             className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-indigo px-2 py-3 rounded-lg hover:bg-slate-100 transition-colors">
             <ShieldCheck className="size-4" />
-            Staff
-          </Link>
+            Parent login
+          </a>
           <a href={phoneHref} aria-label={`Call ${BRAND.phone}`}
             className="header-call btn-smooth inline-flex items-center justify-center gap-2 rounded-full bg-indigo-50 text-brand-indigo size-11 md:w-auto md:px-4 md:bg-brand-indigo md:hover:bg-brand-indigo-dark md:text-white text-sm font-bold lg:max-xl:w-11 lg:max-xl:px-0">
             <Phone className="size-[18px]" />
@@ -116,6 +116,7 @@ export function Navbar() {
           aria-label="Main navigation"
           className="mobile-drawer lg:hidden absolute top-full right-0 w-full sm:max-w-sm overflow-y-auto overscroll-contain border-t border-slate-100 bg-white p-4 space-y-1 shadow-xl rounded-b-3xl"
         >
+          <a href="/parent" onClick={() => setMobileOpen(false)} className="block p-3 font-bold text-brand-indigo">Parent login</a>
           {links}
           <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
             <a href={phoneHref} className="btn-smooth inline-flex items-center justify-center gap-2 rounded-full bg-brand-indigo text-white px-4 py-3 text-sm font-bold">

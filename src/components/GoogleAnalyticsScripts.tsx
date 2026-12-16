@@ -1,6 +1,11 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 
 export function GoogleAnalyticsScripts() {
+  const pathname = usePathname();
+  if (/^\/(parent|admin)(\/|$)/.test(pathname)) return null;
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
 

@@ -18,10 +18,11 @@ export function isDevOtpMode(): boolean {
   return process.env.NODE_ENV !== "production" && (process.env.OTP_PROVIDER || "dev") === "dev";
 }
 
-export function hasDeliveryProvider() {
+export function hasDeliveryProvider(purpose?: OtpPurpose) {
   const env = process.env;
   if (isDevOtpMode()) return true;
   if (env.OTP_PROVIDER === "twilio_verify") {
+    if (purpose === "PARENT_LOGIN" && (!env.TWILIO_PARENT_LOGIN_SERVICE_SID || env.TWILIO_PARENT_LOGIN_SERVICE_SID === env.TWILIO_VERIFY_SERVICE_SID)) return false;
     return Boolean(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_VERIFY_SERVICE_SID);
   }
   return env.OTP_PROVIDER === "whatsapp_cloud" && Boolean(env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_ACCESS_TOKEN);
@@ -92,13 +93,13 @@ async function sendViaMetaWhatsApp(mobile: string, code: string): Promise<void> 
   }
 }
 
-async function sendViaTwilioVerify(mobile: string): Promise<void> {
+async function sendViaTwilioVerify(mobile: string, purpose: OtpPurpose): Promise<void> {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
-  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  const serviceSid = purpose === "PARENT_LOGIN" ? process.env.TWILIO_PARENT_LOGIN_SERVICE_SID : process.env.TWILIO_VERIFY_SERVICE_SID;
   const channel = process.env.TWILIO_VERIFY_CHANNEL || "sms";
 
-  if (!accountSid || !authToken || !serviceSid) {
+  if (!accountSid || !authToken || !serviceSid || (purpose === "PARENT_LOGIN" && serviceSid === process.env.TWILIO_VERIFY_SERVICE_SID)) {
     throw new Error(
       "Missing TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, or TWILIO_VERIFY_SERVICE_SID"
     );
@@ -130,13 +131,14 @@ async function sendViaTwilioVerify(mobile: string): Promise<void> {
 
 async function checkViaTwilioVerify(
   mobile: string,
-  code: string
+  code: string,
+  purpose: OtpPurpose
 ): Promise<boolean> {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
-  const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  const serviceSid = purpose === "PARENT_LOGIN" ? process.env.TWILIO_PARENT_LOGIN_SERVICE_SID : process.env.TWILIO_VERIFY_SERVICE_SID;
 
-  if (!accountSid || !authToken || !serviceSid) {
+  if (!accountSid || !authToken || !serviceSid || (purpose === "PARENT_LOGIN" && serviceSid === process.env.TWILIO_VERIFY_SERVICE_SID)) {
     throw new Error("Twilio Verify environment variables are not configured");
   }
 
@@ -192,7 +194,7 @@ async function dispatchOtpProvider(
   }
 
   if (provider === "twilio_verify") {
-    await sendViaTwilioVerify(mobile);
+    await sendViaTwilioVerify(mobile, purpose);
     await prisma.otpVerification.create({
       data: {
         mobile,
@@ -211,7 +213,7 @@ export async function issueOtp(
   mobile: string,
   purpose: OtpPurpose
 ): Promise<{ expiresAt: Date; devPreviewCode?: string; provider: string }> {
-  if (!hasDeliveryProvider()) throw new Error("OTP delivery is unavailable");
+  if (!hasDeliveryProvider(purpose)) throw new Error("OTP delivery is unavailable");
   const code = String(crypto.randomInt(100000, 999999));
   const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000);
   const primary = process.env.OTP_PROVIDER || "dev";
@@ -260,7 +262,7 @@ export async function verifyAndConsumeOtp(
   purpose: OtpPurpose,
   code: string
 ): Promise<{ valid: true; id: string } | { valid: false; reason: string }> {
-  if (!hasDeliveryProvider()) return { valid: false, reason: "Mobile verification is unavailable." };
+  if (!hasDeliveryProvider(purpose)) return { valid: false, reason: "Mobile verification is unavailable." };
   const record = await prisma.otpVerification.findFirst({
     where: { mobile, purpose },
     orderBy: { createdAt: "desc" },
@@ -281,7 +283,7 @@ export async function verifyAndConsumeOtp(
   }
 
   if (record.codeHash === "TWILIO_VERIFY") {
-    const approved = await checkViaTwilioVerify(mobile, code);
+    const approved = await checkViaTwilioVerify(mobile, code, purpose);
     if (!approved) {
       await prisma.otpVerification.update({
         where: { id: record.id },
@@ -338,7 +340,7 @@ export async function rememberVerification(purpose: OtpPurpose, id: string) {
 
 export async function hasRecentVerifiedOtp(mobile: string, purpose: OtpPurpose) {
   const id = (await cookies()).get("tit_verified_" + purpose)?.value;
-  if (!id || !hasDeliveryProvider()) return false;
+  if (!id || !hasDeliveryProvider(purpose)) return false;
   const record = await prisma.otpVerification.findFirst({
     where: { mobile, purpose },
     orderBy: { createdAt: "desc" },

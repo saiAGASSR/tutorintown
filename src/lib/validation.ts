@@ -30,12 +30,12 @@ export const feeUnitEnum = z.enum(["MONTHLY", "HOURLY"]);
 
 export const sendOtpSchema = z.object({
   mobile: indianMobileSchema,
-  purpose: z.enum(["PARENT_LEAD", "TUTOR_REG"]),
+  purpose: z.enum(["PARENT_LEAD", "TUTOR_REG", "PARENT_LOGIN"]),
 });
 
 export const verifyOtpSchema = z.object({
   mobile: indianMobileSchema,
-  purpose: z.enum(["PARENT_LEAD", "TUTOR_REG"]),
+  purpose: z.enum(["PARENT_LEAD", "TUTOR_REG", "PARENT_LOGIN"]),
   code: z
     .string()
     .trim()

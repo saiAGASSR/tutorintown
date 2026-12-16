@@ -1,3 +1,4 @@
+import { startParentSession } from "@/lib/parent";
 import { NextResponse } from "next/server";
 import { verifyOtpSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -34,7 +35,8 @@ export async function POST(request: Request) {
     if (!check.valid) {
       return NextResponse.json({ error: check.reason }, { status: 400 });
     }
-    await rememberVerification(purpose, check.id);
+    if (purpose === "PARENT_LOGIN") await startParentSession(mobile);
+    else await rememberVerification(purpose, check.id);
     return NextResponse.json({ ok: true, verified: true });
   } catch {
     return NextResponse.json({ error: "Verification is unavailable. Please try again." }, { status: 503 });

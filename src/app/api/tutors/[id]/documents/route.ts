@@ -97,10 +97,10 @@ export async function POST(
   let storageKey: string;
   try {
     storageKey = await savePrivateDocument(tutor.id, rawDocType, buffer, file.type);
-  } catch (err) {
+  } catch {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to save file" },
-      { status: 400 }
+      { error: "Unable to store your document privately. Please retry or contact support." },
+      { status: 503 }
     );
   }
 

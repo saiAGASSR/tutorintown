@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!hasDeliveryProvider()) {
+  if (!hasDeliveryProvider(parsed.data.purpose)) {
     return NextResponse.json(
       { error: "Mobile verification is unavailable. No code was sent. Please contact our team." },
       { status: 503 }

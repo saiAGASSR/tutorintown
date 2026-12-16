@@ -17,7 +17,7 @@ export function AnalyticsTracker() {
 
   // Track route page views + scroll depth + time on page
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/admin")) return;
+    if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/parent")) return;
 
     currentPathRef.current = pathname;
     pageEnterRef.current = Date.now();
@@ -93,7 +93,7 @@ export function AnalyticsTracker() {
   // Global delegated click tracking for CTAs, WhatsApp links, and Phone Call links
   useEffect(() => {
     function onDocumentClick(e: MouseEvent) {
-      if (window.location.pathname.startsWith("/admin")) return;
+      if (/^\/(admin|parent)(\/|$)/.test(window.location.pathname)) return;
       const target = e.target as HTMLElement | null;
       if (!target) return;
 

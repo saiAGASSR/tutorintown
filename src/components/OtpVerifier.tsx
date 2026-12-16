@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/analytics-client";
 
 interface OtpVerifierProps {
   mobile: string;
-  purpose: "PARENT_LEAD" | "TUTOR_REG";
+  purpose: "PARENT_LEAD" | "TUTOR_REG" | "PARENT_LOGIN";
   otpCode: string;
   onOtpCodeChange: (val: string) => void;
   verified: boolean;
@@ -63,7 +63,7 @@ export function OtpVerifier({
         trackEvent({
           eventType: "OTP_SENT",
           metadata: {
-            form: purpose === "PARENT_LEAD" ? "parent_lead" : "tutor_reg",
+            form: purpose.toLowerCase(),
           },
         });
       }
@@ -96,7 +96,7 @@ export function OtpVerifier({
         trackEvent({
           eventType: "OTP_VERIFIED",
           metadata: {
-            form: purpose === "PARENT_LEAD" ? "parent_lead" : "tutor_reg",
+            form: purpose.toLowerCase(),
           },
         });
       }

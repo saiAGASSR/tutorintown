@@ -115,6 +115,7 @@ enum ReviewStatus {
 }
 
 enum OtpPurpose {
+  PARENT_LOGIN
   PARENT_LEAD
   TUTOR_REG
 }
@@ -157,7 +158,18 @@ model ServiceArea {
   @@index([citySlug, isActive])
 }
 
+model ParentSession {
+  tokenHash String @id
+  parentId String
+  parent ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@index([parentId])
+}
+
 model ParentProfile {
+  sessions ParentSession[]
   id               String               @id @default(cuid())
   name             String
   mobile           String               @unique
@@ -321,6 +333,10 @@ model VerificationDocument {
 }
 
 model Match {
+  demoAt DateTime?
+  parentQuote String?
+  confirmedAt DateTime?
+  sharePhoto Boolean @default(false)
   id                String             @id @default(cuid())
   requirementId     String
   requirement       TuitionRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)

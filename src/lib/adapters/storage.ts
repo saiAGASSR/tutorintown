@@ -134,9 +134,7 @@ export async function savePrivateDocument(
   }
 
   if (process.env.VERCEL === "1") {
-    console.warn(
-      "[Storage] Using ephemeral /tmp storage on Vercel. Set STORAGE_PROVIDER=s3 (R2/S3) for persistent tutor documents."
-    );
+    throw new Error("Private document storage is not configured.");
   }
 
   const root = getPrivateRoot();

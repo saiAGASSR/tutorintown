@@ -3,14 +3,14 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    await prisma.$queryRawUnsafe("SELECT 1");
+    await prisma.$queryRaw`SELECT 'PARENT_LOGIN'::"OtpPurpose", "tokenHash", "demoAt", "parentQuote", "sharePhoto", "confirmedAt" FROM "ParentSession", "Match" LIMIT 0`;
     return NextResponse.json({ ok: true, database: "connected" });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         ok: false,
         database: "unavailable",
-        message: error instanceof Error ? error.message : "Database check failed",
+        message: "Database or portal schema unavailable",
       },
       { status: 503 }
     );

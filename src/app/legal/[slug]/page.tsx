@@ -77,7 +77,7 @@ const LEGAL_DOCS: Record<
       },
       {
         heading: "2. Fee & Refund Clarity",
-        body: "The seven-day offer covers finding another tutor. It does not guarantee a cash refund. There is no published fixed refund amount or payment deadline. Before paying, ask your counselor to confirm in writing how much you would receive, how completed lessons affect the amount and when and how it would be paid. For an existing placement, contact us with your reference number.",
+        body: process.env.APPROVED_REFUND_TERMS?.trim() || "The seven-day offer covers finding another tutor. It does not guarantee a cash refund. There is no published fixed refund amount or payment deadline. Before paying, ask your counselor to confirm in writing how much you would receive, how completed lessons affect the amount and when and how it would be paid. For an existing placement, contact us with your reference number.",
       },
     ],
   },

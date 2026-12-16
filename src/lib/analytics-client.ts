@@ -100,7 +100,7 @@ export interface TrackEventInput {
 export function trackEvent(input: TrackEventInput): void {
   if (typeof window === "undefined") return;
   const pagePath = input.pagePath || window.location.pathname || "/";
-  if (pagePath.startsWith("/admin")) return;
+  if (pagePath.startsWith("/admin") || pagePath.startsWith("/parent")) return;
 
   const { visitorId, sessionId } = getVisitorAndSessionIds();
   const utms = captureAndGetUtms();

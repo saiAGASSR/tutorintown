@@ -1,3 +1,4 @@
+import { verifiedTutor } from "@/lib/parent";
 import Link from "next/link";
 import { BadgeCheck, IndianRupee, House } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -11,14 +12,7 @@ async function publishedTutors() {
     return await prisma.tutorProfile.findMany({
       where: {
         referenceCode: { in: references },
-        status: { in: ["APPROVED", "ACTIVE"] },
-        otpVerifiedAt: { not: null },
-        consentAccepted: true,
-        AND: [
-          { documents: { some: { docType: "GOVT_ID", reviewStatus: "VERIFIED" } } },
-          { documents: { some: { docType: "QUALIFICATION_CERT", reviewStatus: "VERIFIED" } } },
-          { documents: { none: { docType: { in: ["GOVT_ID", "QUALIFICATION_CERT"] }, reviewStatus: { not: "VERIFIED" } } } },
-        ],
+        ...verifiedTutor,
       },
       select: {
         fullName: true, subjects: true, highestQualification: true, totalExpYears: true,
@@ -65,6 +59,12 @@ export async function TutorTrust() {
             <Link className="text-brand-indigo font-semibold underline" href="/legal/refund-replacement-policy">Read the refund policy</Link>
           </div>
         </div>
+        {process.env.APPROVED_TUITION_FEES?.trim() && (
+          <div className="mt-6 rounded-2xl bg-white p-5">
+            <h3 className="text-lg font-bold text-brand-ink">Tuition fees</h3>
+            <p className="whitespace-pre-line text-sm leading-relaxed">{process.env.APPROVED_TUITION_FEES.trim()}</p>
+          </div>
+        )}
         {tutors.length > 0 && (
           <div className="mt-7 grid gap-4 md:grid-cols-3">
             {tutors.map((tutor,index) => {

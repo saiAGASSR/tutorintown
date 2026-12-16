@@ -199,7 +199,7 @@ export async function notifyNewLeadReceived(
     </div>
   `;
 
-  if (providers.has("dev")) {
+  if (process.env.NODE_ENV !== "production" && providers.has("dev")) {
     console.info(
       `[DEV NOTIFY] Email->${counselorEmail || "unset"} | WA->${counselorWhatsApp || "unset"} | Lead ${payload.referenceCode}: ${payload.parentName} (${payload.locality}, ${payload.classGrade} - ${payload.subjects.join(", ")}) -> ${adminUrl}`
     );
@@ -270,7 +270,7 @@ export async function notifyNewTutorReceived(
     </div>
   `;
 
-  if (providers.has("dev")) {
+  if (process.env.NODE_ENV !== "production" && providers.has("dev")) {
     console.info(`[DEV NOTIFY] Tutor ${payload.referenceCode}: ${payload.fullName} -> ${adminUrl}`);
   }
 

@@ -445,7 +445,7 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
                 {lead.matches.map((m: any) => (
                   <div
                     key={m.id}
-                    className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5 flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
                       <p className="font-bold text-sm text-[#171B36]">
@@ -484,6 +484,36 @@ export function LeadDetailClient({ leadId }: { leadId: string }) {
                         Confirm Placement
                       </button>
                     </div>
+                    {["SHARED_WITH_PARENT", "SELECTED"].includes(m.status) && (
+                      <form className="w-full space-y-2 text-sm" onSubmit={async e => {
+                        e.preventDefault();
+                        const fields = new FormData(e.currentTarget);
+                        const demo = fields.get("demo");
+                        setError(null);
+                        setMessage(null);
+                        try {
+                          const res = await fetch(`/api/admin/leads/${leadId}/shortlist`, {
+                            method: "PATCH", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ match: m.id, quote: fields.get("quote"),
+                              demo: demo ? demo + ":00+05:30" : null, photo: fields.has("photo") }),
+                          });
+                          if (!res.ok) return setError((await res.json()).error);
+                          setMessage("Updated the parent dashboard.");
+                          await loadAll();
+                        } catch { setError("Could not save the quote. Please retry."); }
+                      }}>
+                        <label className="block">Quote visible to this family
+                          <textarea className="w-full bg-white border rounded-lg p-2" required name="quote" maxLength={1500}
+                            placeholder="Include lesson count, duration, total fees, cancellation terms and refund timing."
+                            defaultValue={m.parentQuote || ""} />
+                        </label>
+                        <label className="block">Demo time (IST) <input type="datetime-local" name="demo"
+                          defaultValue={m.demoAt ? new Date(Date.parse(m.demoAt) + 330 * 60000).toISOString().slice(0,16) : ""} /></label>
+                        <label className="block"><input type="checkbox" name="photo" defaultChecked={m.sharePhoto} /> Tutor permits sharing their verified profile photo with this family</label>
+                        {m.confirmedAt && <p className="font-bold text-emerald-700">Parent confirmed this visit. Saving changes requires confirmation again.</p>}
+                        <button className="rounded-lg bg-indigo-600 text-white px-3 py-2">Publish to parent dashboard</button>
+                      </form>
+                    )}
                   </div>
                 ))}
               </div>

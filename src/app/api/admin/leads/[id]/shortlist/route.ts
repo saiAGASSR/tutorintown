@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { sharedMatch } from "@/lib/parent";
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -95,6 +97,7 @@ export async function POST(
       score: evaluation.score,
       scoreBreakdown: evaluation.breakdown as unknown as Prisma.InputJsonValue,
       status: nextMatchStatus,
+      ...(!["SHARED_WITH_PARENT", "SELECTED"].includes(nextMatchStatus) ? { confirmedAt: null, sharePhoto: false, parentQuote: null, demoAt: null } : {}),
       ...(parsed.data.tutorResponseNote !== undefined
         ? { tutorResponseNote: parsed.data.tutorResponseNote }
         : {}),
@@ -138,4 +141,22 @@ export async function POST(
   });
 
   return NextResponse.json({ ok: true, match });
+}
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const auth = await requireAdminApi(["SUPER_ADMIN", "LEAD_COUNSELOR"]);
+  if (!auth.ok) return auth.response;
+  const input = z.object({
+    match: z.string().min(1), quote: z.string().trim().min(1).max(1500),
+    demo: z.string().datetime({ offset: true }).nullable(), photo: z.boolean(),
+  }).safeParse(await request.json().catch(() => null));
+  if (!input.success) return NextResponse.json({error: "Check the quote and demo time."}, {status:400});
+  const { match, quote, demo, photo } = input.data;
+  const result = await prisma.match.updateMany({
+    where: { ...sharedMatch, id: match, requirementId: (await context.params).id },
+    data: { parentQuote: quote, demoAt: demo ? new Date(demo) : null, sharePhoto: photo, confirmedAt: null },
+  });
+  if (!result.count) return NextResponse.json({ error: "Share a tutor with verified ID and qualifications first." }, {status:409});
+  await recordAuditLog({actorId: auth.session.userId, action: "PARENT_QUOTE_UPDATED", entityType: "MATCH", entityId: match});
+  return NextResponse.json({ok: true});
 }

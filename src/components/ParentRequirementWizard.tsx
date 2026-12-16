@@ -394,6 +394,7 @@ export function ParentRequirementWizard() {
           </div>
 
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="/parent" className="block font-bold text-brand-indigo underline">Track my requests</a>
             <a
               href={buildWhatsAppUrl(
                 `Hi ${BRAND.name}, I just submitted tuition requirement ${result.referenceCode} for ${form.classGrade} (${form.subjects.join(
