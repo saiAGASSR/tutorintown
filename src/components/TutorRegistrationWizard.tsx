@@ -138,7 +138,7 @@ export function TutorRegistrationWizard() {
   // Stage 2 state
   const [createdTutor, setCreatedTutor] = useState<{
     tutorId: string;
-    referenceCode?: string;
+    referenceCode: string;
     resumeToken: string;
   } | null>(null);
   const [uploadedDocs, setUploadedDocs] = useState<
@@ -484,7 +484,7 @@ export function TutorRegistrationWizard() {
             Our verification team will review your teaching profile and uploaded
             documents before activating you for parent matching.
           </p>
-          {result.referenceCode && (
+          {createdTutor.referenceCode && (
             <div className="inline-block rounded-2xl bg-[#FFF4E8] border border-orange-200 px-6 py-4">
               <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Tutor Reference ID
