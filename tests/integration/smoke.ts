@@ -4,6 +4,21 @@
  */
 import assert from "node:assert/strict";
 
+import { registrationOtpEnabled } from "../../src/lib/registration-otp";
+
+async function registrationCode(mobile: string, purpose: string) {
+  if (!registrationOtpEnabled) return undefined;
+  const res = await fetch(BASE + "/api/otp/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mobile, purpose }),
+  });
+  assert.equal(res.status, 200);
+  const { devPreviewCode } = await res.json();
+  assert.ok(devPreviewCode, "Expected dev OTP in development");
+  return devPreviewCode;
+}
+
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 
 async function run() {
@@ -39,17 +54,8 @@ async function run() {
   const unauthDocs = await fetch(`${BASE}/api/admin/documents/fake-id`);
   assert.equal(unauthDocs.status, 401);
 
-  // 4. Send & Verify OTP + Create Parent Lead
+  // 4. Create parent lead with configured verification
   const mobile = `98${Math.floor(10000000 + Math.random() * 89999999)}`;
-  const otpSendRes = await fetch(`${BASE}/api/otp/send`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mobile, purpose: "PARENT_LEAD" }),
-  });
-  const otpSend = await otpSendRes.json();
-  assert.equal(otpSendRes.status, 200);
-  assert.ok(otpSend.devPreviewCode, "Expected devPreviewCode in dev mode");
-
   const leadRes = await fetch(`${BASE}/api/leads`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -69,7 +75,7 @@ async function run() {
       feeRangeMax: 8000,
       feeUnit: "MONTHLY",
       privacyConsent: true,
-      otpCode: otpSend.devPreviewCode,
+      otpCode: await registrationCode(mobile, "PARENT_LEAD"),
     }),
   });
   const leadJson = await leadRes.json();
@@ -107,14 +113,6 @@ async function run() {
 
   // 6. Tutor Registration + Private Document Upload + Admin RBAC Document Stream
   const tutorMobile = `97${Math.floor(10000000 + Math.random() * 89999999)}`;
-  const tutorOtpRes = await fetch(`${BASE}/api/otp/send`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mobile: tutorMobile, purpose: "TUTOR_REG" }),
-  });
-  const tutorOtp = await tutorOtpRes.json();
-  assert.equal(tutorOtpRes.status, 200);
-
   const tutorRes = await fetch(`${BASE}/api/tutors`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -139,7 +137,7 @@ async function run() {
       availableTimeSlots: ["Evening 1 (4 PM - 6 PM)"],
       shortBio: "Dedicated Physics and Mathematics tutor for CBSE students in Kondapur.",
       consentAccepted: true,
-      otpCode: tutorOtp.devPreviewCode,
+      otpCode: await registrationCode(tutorMobile, "TUTOR_REG"),
     }),
   });
   const tutorJson = await tutorRes.json();

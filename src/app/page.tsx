@@ -10,7 +10,6 @@ import {
   GraduationCap,
   Languages,
   Laptop,
-  Lock,
   MapPin,
   MessageCircle,
   Microscope,
@@ -164,8 +163,7 @@ export default async function HomePage() {
             </div>
 
             <p className="mt-4 lg:mt-5 flex items-center gap-1.5 justify-center md:justify-start text-xs lg:text-sm text-indigo-50">
-              <Lock className="size-3.5" />
-              Free enquiry · Your details stay private.
+              Free enquiry
             </p>
           </div>
 

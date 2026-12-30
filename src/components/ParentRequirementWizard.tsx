@@ -28,6 +28,7 @@ import { SearchableSelect } from "./SearchableSelect";
 import { MultiSelect } from "./MultiSelect";
 import { ChipGroup } from "./ChipGroup";
 import { WizardProgress } from "./WizardProgress";
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { OtpVerifier } from "./OtpVerifier";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { captureAndGetUtms, trackEvent } from "@/lib/analytics-client";
@@ -133,7 +134,7 @@ export function ParentRequirementWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{
-    referenceCode: string;
+    referenceCode?: string;
     slaHours: number;
     duplicate?: boolean;
     message?: string;
@@ -235,7 +236,7 @@ export function ParentRequirementWizard() {
       if (form.parentName.trim().length < 2) return "Enter parent/guardian name.";
       if (form.mobile.replace(/\D/g, "").length < 10)
         return "Enter a valid 10-digit mobile number.";
-      if (!otpVerified)
+      if (registrationOtpEnabled && !otpVerified)
         return "Please verify your mobile number using OTP.";
       if (!form.privacyConsent)
         return "Please accept the privacy and contact consent checkbox.";
@@ -370,7 +371,7 @@ export function ParentRequirementWizard() {
     }
   }
 
-  const stepTitles = ["Learning needs", "Location & schedule", "Contact & OTP", "Confirmed"];
+  const stepTitles = ["Learning needs", "Location & schedule", registrationOtpEnabled ? "Contact & OTP" : "Contact", "Confirmed"];
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -392,20 +393,22 @@ export function ParentRequirementWizard() {
               `Our Hyderabad academic counselor will review your requirement, shortlist ID-verified tutors, and contact you within ${result.slaHours} hours.`}
           </p>
 
-          <div className="inline-block rounded-2xl bg-[#FFF4E8] border border-orange-200 px-6 py-4">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Your Lead Reference ID
-            </span>
-            <span className="block text-xl font-mono font-extrabold text-[#FF6B1A] mt-1">
-              {result.referenceCode}
-            </span>
-          </div>
+          {result.referenceCode && (
+            <div className="inline-block rounded-2xl bg-[#FFF4E8] border border-orange-200 px-6 py-4">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Your Lead Reference ID
+              </span>
+              <span className="block text-xl font-mono font-extrabold text-[#FF6B1A] mt-1">
+                {result.referenceCode}
+              </span>
+            </div>
+          )}
 
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a href="/parent" className="block font-bold text-brand-indigo underline">Track my requests</a>
             <a
               href={buildWhatsAppUrl(
-                `Hi ${BRAND.name}, I just submitted tuition requirement ${result.referenceCode} for ${form.classGrade} (${form.subjects.join(
+                `Hi ${BRAND.name}, I just submitted tuition requirement${result.referenceCode ? " " + result.referenceCode : ""} for ${form.classGrade} (${form.subjects.join(
                   ", "
                 )}) in ${form.locality}.`
               )}
@@ -744,11 +747,11 @@ export function ParentRequirementWizard() {
             <div className="wizard-panel space-y-5">
               <div>
                 <h2 className="text-xl font-extrabold text-[#171B36]">
-                  Parent Contact &amp; OTP Verification
+                  {registrationOtpEnabled ? "Parent Contact & OTP Verification" : "Parent Contact"}
                 </h2>
                 <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                  Your phone number is strictly private and verified to block spam enquiries.
+                  Our counselor will use this number to contact you about your request.
                 </p>
               </div>
 
@@ -780,14 +783,16 @@ export function ParentRequirementWizard() {
                 </div>
               </div>
 
-              <OtpVerifier key={form.mobile}
-                mobile={form.mobile}
-                purpose="PARENT_LEAD"
-                otpCode={form.otpCode}
-                onOtpCodeChange={(v) => update("otpCode", v)}
-                verified={otpVerified}
-                onVerifiedChange={setOtpVerified}
-              />
+              {registrationOtpEnabled && (
+                <OtpVerifier key={form.mobile}
+                  mobile={form.mobile}
+                  purpose="PARENT_LEAD"
+                  otpCode={form.otpCode}
+                  onOtpCodeChange={(v) => update("otpCode", v)}
+                  verified={otpVerified}
+                  onVerifiedChange={setOtpVerified}
+                />
+              )}
 
               <details className="rounded-2xl border border-slate-200 px-4">
                 <summary className="cursor-pointer py-3 text-sm font-semibold text-brand-indigo">Contact preferences (optional)</summary>

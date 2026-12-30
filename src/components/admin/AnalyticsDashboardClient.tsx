@@ -441,7 +441,7 @@ export function AnalyticsDashboardClient() {
                   { label: "Visited /find-a-tutor", val: data.parentFunnel.pageVisits },
                   { label: "Started Form (Step 1)", val: data.parentFunnel.formStarts },
                   { label: "Reached Step 2 (Location/Time)", val: data.parentFunnel.step2Count },
-                  { label: "Reached Step 3 (Contact/OTP)", val: data.parentFunnel.step3Count },
+                  { label: "Reached Step 3 (Contact)", val: data.parentFunnel.step3Count },
                   { label: "OTP Requested", val: data.parentFunnel.otpSent },
                   { label: "OTP Verified", val: data.parentFunnel.otpVerified },
                   { label: "Submitted Requirement", val: data.parentFunnel.submitted },

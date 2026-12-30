@@ -1,3 +1,4 @@
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { tutorRegistrationSchema } from "@/lib/validation";
@@ -52,18 +53,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const recentlyVerified = await hasRecentVerifiedOtp(data.mobile, "TUTOR_REG");
-  if (!recentlyVerified) {
-    const otpResult = await verifyAndConsumeOtp(
-      data.mobile,
-      "TUTOR_REG",
-      data.otpCode
-    );
-    if (!otpResult.valid) {
-      return NextResponse.json(
-        { requiresVerification: true, error: otpResult.reason || "Mobile OTP verification failed" },
-        { status: 400 }
+  if (registrationOtpEnabled) {
+    const recentlyVerified = await hasRecentVerifiedOtp(data.mobile, "TUTOR_REG");
+    if (!recentlyVerified) {
+      const otpResult = await verifyAndConsumeOtp(
+        data.mobile,
+        "TUTOR_REG",
+        data.otpCode
       );
+      if (!otpResult.valid) {
+        return NextResponse.json(
+          { requiresVerification: true, error: otpResult.reason || "Mobile OTP verification failed" },
+          { status: 400 }
+        );
+      }
     }
   }
 
@@ -75,7 +78,7 @@ export async function POST(request: Request) {
   if (existing) {
     return NextResponse.json(
       {
-        error: `A tutor profile with this mobile number already exists (${existing.referenceCode}). Reach out on WhatsApp if you need to update documents or profile details.`,
+        error: `A tutor profile with this mobile number already exists. Reach out on WhatsApp if you need to update documents or profile details.`,
       },
       { status: 409 }
     );
@@ -129,7 +132,7 @@ export async function POST(request: Request) {
       methodology: data.methodology || null,
       preferredStudentType: data.preferredStudentType || null,
       consentAccepted: data.consentAccepted,
-      otpVerifiedAt: new Date(),
+      otpVerifiedAt: registrationOtpEnabled ? new Date() : null,
       status: "VERIFICATION_PENDING",
     },
   });

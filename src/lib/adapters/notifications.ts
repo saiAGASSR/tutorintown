@@ -27,13 +27,9 @@ function getAlertTargets() {
   return {
     counselorEmail:
       process.env.COUNSELOR_ALERT_EMAIL?.trim() ||
-      process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
+      BRAND.email ||
       "",
-    counselorWhatsApp: (
-      process.env.COUNSELOR_ALERT_WHATSAPP?.trim() ||
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ||
-      ""
-    ).replace(/\D/g, ""),
+    counselorWhatsApp: BRAND.whatsappDigits,
   };
 }
 
@@ -119,7 +115,7 @@ async function sendWhatsAppAlert(toDigits: string, bodyText: string): Promise<vo
 
   if (!phoneNumberId || !accessToken || !toDigits) {
     throw new Error(
-      "Missing WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN, or COUNSELOR_ALERT_WHATSAPP"
+      "Missing WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN, or the business contact number"
     );
   }
 
@@ -137,7 +133,7 @@ async function sendWhatsAppAlert(toDigits: string, bodyText: string): Promise<vo
           components: [
             {
               type: "body",
-              parameters: [{ type: "text", text: bodyText.slice(0, 900) }],
+              parameters: [{ type: "text", text: bodyText.replace(/\s+/g, " ").trim().slice(0, 900) }],
             },
           ],
         },

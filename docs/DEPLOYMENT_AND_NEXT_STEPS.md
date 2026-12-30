@@ -16,9 +16,9 @@
 - **Vercel CLI Safeguards:** `.vercel` ignored in `.gitignore`; `.env`, `.env*.local`, `storage`, `node_modules`, and `.next` excluded via `.vercelignore`
 - **Public Contact Defaults** (`src/lib/constants.ts`):
   - Brand Name: `Tutor In Town`
-  - Support Phone: `+91 91007 77077`
-  - WhatsApp Number: `919100777077`
-  - Support & Counselor Alert Email: `<confirmed business mailbox>`
+  - Support Phone: `+91 76710 47167`
+  - WhatsApp Number: `917671047167`
+  - Support & Counselor Alert Email: `contact@tutorintown.com`
 
 ---
 
@@ -118,7 +118,7 @@ Verify a monitored mailbox on the business domain. Set NEXT_PUBLIC_SUPPORT_EMAIL
 After adding the environment variables in Vercel:
 1. Run `npx vercel --prod` from `C:\Users\Sai Teja\Documents\GitHub\tut\tutorintown` (or click **Deployments → Redeploy** with build cache unchecked so `NEXT_PUBLIC_*` variables bake into the client bundle).
 2. Test on your live mobile phone:
-   - Submit `/find-a-tutor` → confirm Turnstile passes, real OTP arrives, Reference ID is generated, and email/WhatsApp counselor alert arrives at `<confirmed business mailbox>` / `919100777077`.
+   - Submit `/find-a-tutor` → confirm Turnstile passes, real OTP arrives, Reference ID is generated, and email/WhatsApp counselor alert arrives at `contact@tutorintown.com` / `917671047167`.
    - Submit `/become-a-tutor` + upload a PDF/JPG → confirm the file appears in Cloudflare R2 under `private/...` and opens inside `/admin/tutors/[id]`.
    - Verify `/admin/analytics` records page views, scroll depth, form steps, and submissions.
 
@@ -145,7 +145,7 @@ After adding the environment variables in Vercel:
 | `DATABASE_URL` | Prisma Postgres (Vercel Storage) |
 | `ADMIN_SESSION_SECRET` | Admin JWT cookie signing (>= 32 chars) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical SEO URL, sitemaps, and CRM alert links |
-| `COUNSELOR_ALERT_EMAIL`, `COUNSELOR_ALERT_WHATSAPP` | `<confirmed business mailbox>`, `919100777077` |
+| `COUNSELOR_ALERT_EMAIL`, business WhatsApp in src/lib/constants.ts | `contact@tutorintown.com`, `917671047167` |
 | `STORAGE_PROVIDER`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Cloudflare R2 / AWS S3 private document storage |
 | `OTP_PROVIDER`, `OTP_FALLBACK_PROVIDER` | `twilio_verify` / `whatsapp_cloud` (remove demo preview in prod) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`, `TWILIO_VERIFY_CHANNEL` | Twilio Verify SMS/WhatsApp OTP |

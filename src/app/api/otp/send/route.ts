@@ -1,3 +1,4 @@
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { NextResponse } from "next/server";
 import { sendOtpSchema } from "@/lib/validation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -9,7 +10,7 @@ export function GET() {
     : process.env.OTP_PROVIDER === "twilio_verify" ? (process.env.TWILIO_VERIFY_CHANNEL || "sms") : null;
   return NextResponse.json({
     channel,
-    forms: hasDeliveryProvider("PARENT_LEAD"),
+    forms: registrationOtpEnabled && hasDeliveryProvider("PARENT_LEAD"),
     login: hasDeliveryProvider("PARENT_LOGIN"),
   }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -37,6 +38,10 @@ export async function POST(request: Request) {
       { error: parsed.error.issues[0]?.message || "Invalid mobile number" },
       { status: 400 }
     );
+  }
+
+  if (!registrationOtpEnabled && parsed.data.purpose !== "PARENT_LOGIN") {
+    return NextResponse.json({ error: "Registration OTP is paused." }, { status: 403 });
   }
 
   if (!hasDeliveryProvider(parsed.data.purpose)) {

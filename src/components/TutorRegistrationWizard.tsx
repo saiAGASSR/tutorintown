@@ -27,6 +27,7 @@ import { SearchableSelect } from "./SearchableSelect";
 import { MultiSelect } from "./MultiSelect";
 import { ChipGroup } from "./ChipGroup";
 import { WizardProgress } from "./WizardProgress";
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { OtpVerifier } from "./OtpVerifier";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { trackEvent } from "@/lib/analytics-client";
@@ -137,7 +138,7 @@ export function TutorRegistrationWizard() {
   // Stage 2 state
   const [createdTutor, setCreatedTutor] = useState<{
     tutorId: string;
-    referenceCode: string;
+    referenceCode?: string;
     resumeToken: string;
   } | null>(null);
   const [uploadedDocs, setUploadedDocs] = useState<
@@ -158,7 +159,7 @@ export function TutorRegistrationWizard() {
       if (fullName.trim().length < 2) return "Enter your full name.";
       if (mobile.replace(/\D/g, "").length < 10)
         return "Enter a valid 10-digit mobile number.";
-      if (!otpVerified)
+      if (registrationOtpEnabled && !otpVerified)
         return "Please verify your mobile number via OTP.";
       if (!email.includes("@")) return "Enter a valid email address.";
       if (!locality.trim()) return "Select your primary locality in Hyderabad.";
@@ -483,14 +484,16 @@ export function TutorRegistrationWizard() {
             Our verification team will review your teaching profile and uploaded
             documents before activating you for parent matching.
           </p>
-          <div className="inline-block rounded-2xl bg-[#FFF4E8] border border-orange-200 px-6 py-4">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Tutor Reference ID
-            </span>
-            <span className="block text-xl font-mono font-extrabold text-[#FF6B1A] mt-1">
-              {createdTutor.referenceCode}
-            </span>
-          </div>
+          {result.referenceCode && (
+            <div className="inline-block rounded-2xl bg-[#FFF4E8] border border-orange-200 px-6 py-4">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Tutor Reference ID
+              </span>
+              <span className="block text-xl font-mono font-extrabold text-[#FF6B1A] mt-1">
+                {createdTutor.referenceCode}
+              </span>
+            </div>
+          )}
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
@@ -572,14 +575,16 @@ export function TutorRegistrationWizard() {
                 </div>
               </div>
 
-              <OtpVerifier key={mobile}
-                mobile={mobile}
-                purpose="TUTOR_REG"
-                otpCode={otpCode}
-                onOtpCodeChange={setOtpCode}
-                verified={otpVerified}
-                onVerifiedChange={setOtpVerified}
-              />
+              {registrationOtpEnabled && (
+                <OtpVerifier key={mobile}
+                  mobile={mobile}
+                  purpose="TUTOR_REG"
+                  otpCode={otpCode}
+                  onOtpCodeChange={setOtpCode}
+                  verified={otpVerified}
+                  onVerifiedChange={setOtpVerified}
+                />
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>

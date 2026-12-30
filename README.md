@@ -75,7 +75,7 @@ Visit `http://localhost:3000` (Public site) or `http://localhost:3000/admin/logi
 
 ## Production Integration Notes
 - **OTP & SMS/WhatsApp (`src/lib/adapters/otp.ts`)**: Supports `OTP_PROVIDER=dev | whatsapp_cloud | twilio_verify` with optional `OTP_FALLBACK_PROVIDER`. Set Meta WhatsApp Cloud or Twilio Verify credentials in `.env` (see `.env.example`).
-- **Counselor Alerts (`src/lib/adapters/notifications.ts`)**: Supports `NOTIFICATION_PROVIDER=dev | resend | smtp | whatsapp_cloud` (comma-separated supported, e.g., `resend,whatsapp_cloud` or `smtp,whatsapp_cloud`) sending to `COUNSELOR_ALERT_EMAIL` and `COUNSELOR_ALERT_WHATSAPP`.
+- **Counselor Alerts (`src/lib/adapters/notifications.ts`)**: Supports `NOTIFICATION_PROVIDER=dev | resend | smtp | whatsapp_cloud` (comma-separated supported, e.g., `resend,whatsapp_cloud` or `smtp,whatsapp_cloud`) sending to `COUNSELOR_ALERT_EMAIL` and the business WhatsApp number in src/lib/constants.ts.
 - **Bot & Rate-Limit Hardening (`src/lib/turnstile.ts`, `src/lib/rate-limit.ts`)**: Automatically activates **Cloudflare Turnstile** on public forms when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` are set, and switches to **Upstash Redis** rate limiting when `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` are set.
 - **Private Document Storage (`src/lib/adapters/storage.ts`)**: Stores files outside `/public` locally by default (`STORAGE_PROVIDER=local`). Use a persistent volume on VPS/Docker or swap to private S3/Cloudflare R2 for serverless hosts.
 - **Security**: Change `ADMIN_SESSION_SECRET`, `SEED_ADMIN_PASSWORD`, and database credentials before deploying.

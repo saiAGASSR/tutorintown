@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+import { registrationOtpEnabled } from "./registration-otp";
+
+const registrationCode = registrationOtpEnabled
+  ? z.string().trim().regex(/^\d{6}$/, "Verify your mobile number with the 6-digit OTP")
+  : z.string().default("");
+
 export function normalizeIndianMobile(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   if (digits.length === 12 && digits.startsWith("91")) {
@@ -89,10 +95,7 @@ export const parentRequirementSchema = z.object({
   privacyConsent: z.literal(true, {
     errorMap: () => ({ message: "Please accept the privacy and contact terms" }),
   }),
-  otpCode: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "Verify your mobile number with the 6-digit OTP"),
+  otpCode: registrationCode,
 
   utmSource: z.string().trim().max(100).optional(),
   utmMedium: z.string().trim().max(100).optional(),
@@ -159,10 +162,7 @@ export const tutorRegistrationSchema = z.object({
   consentAccepted: z.literal(true, {
     errorMap: () => ({ message: "Please confirm accuracy and verification consent" }),
   }),
-  otpCode: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "Verify your mobile number with the 6-digit OTP"),
+  otpCode: registrationCode,
   turnstileToken: z.string().trim().max(2048).optional(),
   honeypot: z.string().max(0).optional(),
 });

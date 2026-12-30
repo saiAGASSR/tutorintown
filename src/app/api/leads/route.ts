@@ -1,3 +1,4 @@
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parentRequirementSchema } from "@/lib/validation";
@@ -53,19 +54,20 @@ export async function POST(request: Request) {
     );
   }
 
-  // Ensure mobile was verified via OTP (either already verified inline or via submitted code)
-  const recentlyVerified = await hasRecentVerifiedOtp(data.mobile, "PARENT_LEAD");
-  if (!recentlyVerified) {
-    const otpResult = await verifyAndConsumeOtp(
-      data.mobile,
-      "PARENT_LEAD",
-      data.otpCode
-    );
-    if (!otpResult.valid) {
-      return NextResponse.json(
-        { requiresVerification: true, error: otpResult.reason || "Mobile OTP verification failed" },
-        { status: 400 }
+  if (registrationOtpEnabled) {
+    const recentlyVerified = await hasRecentVerifiedOtp(data.mobile, "PARENT_LEAD");
+    if (!recentlyVerified) {
+      const otpResult = await verifyAndConsumeOtp(
+        data.mobile,
+        "PARENT_LEAD",
+        data.otpCode
       );
+      if (!otpResult.valid) {
+        return NextResponse.json(
+          { requiresVerification: true, error: otpResult.reason || "Mobile OTP verification failed" },
+          { status: 400 }
+        );
+      }
     }
   }
 
@@ -85,22 +87,22 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       duplicate: true,
-      referenceCode: existingDuplicate.referenceCode,
+      referenceCode: registrationOtpEnabled ? existingDuplicate.referenceCode : undefined,
       slaHours: BRAND.slaHours,
       message:
-        "We already received a matching requirement from your mobile number in the last 24 hours. Use your reference ID below or reach out on WhatsApp for updates.",
+        "We already received a matching requirement from your mobile number in the last 24 hours. Please reach out on WhatsApp for updates.",
     });
   }
 
   const parent = await prisma.parentProfile.upsert({
     where: { mobile: data.mobile },
-    update: {
+    update: registrationOtpEnabled ? {
       name: data.parentName,
       whatsapp: data.whatsapp,
       email: data.email || null,
       preferredContact: data.preferredContact,
       marketingConsent: data.marketingConsent,
-    },
+    } : {},
     create: {
       name: data.parentName,
       mobile: data.mobile,
@@ -145,7 +147,7 @@ export async function POST(request: Request) {
       languagePref: data.languagePref || null,
       additionalNotes: data.additionalNotes || null,
       privacyConsent: data.privacyConsent,
-      otpVerifiedAt: new Date(),
+      otpVerifiedAt: registrationOtpEnabled ? new Date() : null,
       status: "NEW",
       slaDueAt,
       utmSource: data.utmSource || null,
@@ -162,7 +164,7 @@ export async function POST(request: Request) {
       entityId: created.id,
       channel: "SYSTEM",
       direction: "INTERNAL",
-      summary: `Requirement ${referenceCode} submitted via web (${data.locality}, ${data.classGrade}, ${data.subjects.join(", ")}). OTP verified.`,
+      summary: `Requirement ${referenceCode} submitted via web (${data.locality}, ${data.classGrade}, ${data.subjects.join(", ")}). ${registrationOtpEnabled ? "OTP verified." : "Mobile unverified."}`,
     },
   });
 

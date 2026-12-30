@@ -10,14 +10,16 @@ export function publicSiteUrl(configured?: string) {
   }
 }
 
-const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
+const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "contact@tutorintown.com";
+
+const supportPhone = "+91 76710 47167";
 
 export const BRAND = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "Tutor In Town",
   tagline: "Verified Home & Online Tutors in Hyderabad",
   city: "Hyderabad",
-  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 91007 77077",
-  whatsappDigits: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919100777077",
+  phone: supportPhone,
+  whatsappDigits: supportPhone.replace(/\D/g, ""),
   email: /^[^\s@]+@[^\s@]+\.[a-z]+$/i.test(supportEmail) && !/@(gmail\.com|googlemail\.com|example\.com)$/i.test(supportEmail) ? supportEmail : undefined,
   siteUrl: publicSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   slaHours: 24,

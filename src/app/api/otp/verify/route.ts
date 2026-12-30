@@ -1,3 +1,4 @@
+import { registrationOtpEnabled } from "@/lib/registration-otp";
 import { startParentSession } from "@/lib/parent";
 import { NextResponse } from "next/server";
 import { verifyOtpSchema } from "@/lib/validation";
@@ -27,6 +28,10 @@ export async function POST(request: Request) {
       { error: parsed.error.issues[0]?.message || "Invalid verification input" },
       { status: 400 }
     );
+  }
+
+  if (!registrationOtpEnabled && parsed.data.purpose !== "PARENT_LOGIN") {
+    return NextResponse.json({ error: "Registration OTP is paused." }, { status: 403 });
   }
 
   try {
