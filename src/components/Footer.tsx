@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { GraduationCap, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import Image from "next/image";
+import logo from "@/app/icon.jpeg";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import {
   BRAND,
   HYDERABAD_LOCALITIES,
@@ -23,9 +25,7 @@ export function Footer() {
         {/* Brand Column */}
         <div className="max-md:mb-6">
           <div className="flex items-center gap-2.5 mb-4">
-            <span className="w-10 h-10 rounded-xl bg-[#FF6B1A] text-white flex items-center justify-center">
-              <GraduationCap className="w-6 h-6" />
-            </span>
+            <Image src={logo} alt="" className="size-20 shrink-0 rounded-xl" />
             <div>
               <span className="block text-lg font-extrabold text-white">
                 {BRAND.name}

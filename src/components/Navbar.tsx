@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, Menu, Phone, ShieldCheck, X } from "lucide-react";
+import Image from "next/image";
+import logo from "@/app/icon.jpeg";
+import { Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { BRAND } from "@/lib/constants";
 import { VoiceSwitch } from "./CharacterDialogue";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
@@ -72,17 +74,15 @@ export function Navbar() {
     <header ref={header} className="site-header sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-[0_1px_0_#171b3612]">
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-16 lg:h-[4.75rem] flex items-center justify-between gap-2 whitespace-nowrap">
         <Link href="/" transitionTypes={["return"]} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5 shrink-0 group">
-          <span className="size-10 rounded-[14px] bg-brand-orange text-white grid place-items-center shadow-sm group-hover:bg-brand-orange-hover motion-safe:group-hover:-rotate-12 transition-transform duration-300">
-            <GraduationCap className="size-6" />
-          </span>
-          <span className="text-xl font-extrabold tracking-tight text-brand-ink">{BRAND.name}</span>
+          <Image src={logo} alt="" loading="eager" className="size-12 lg:size-16 shrink-0 rounded-lg" />
+          <span className="text-base sm:text-xl font-extrabold tracking-tight text-brand-ink">{BRAND.name}</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-3 xl:gap-4" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-3" aria-label="Main navigation">
           {links}
         </nav>
 
-        <div className="flex items-center gap-2 xl:gap-4 ml-auto lg:ml-0 shrink-0">
+        <div className="flex items-center gap-2 ml-auto lg:ml-0 shrink-0">
           {pathname === "/" && <VoiceSwitch />}
           <FloatingWhatsApp inHeader />
           <a href="/parent" title="Parent login"
