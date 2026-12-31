@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
-import { ParentRequirementWizard } from "@/components/ParentRequirementWizard";
+import { RegistrationForm } from "@/components/RegistrationForm";
 import { BRAND } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function FindATutorPage() {
       </LearningBanner>
 
       <section className="pt-6 pb-12 sm:pt-9 px-4 sm:px-6 bg-slate-50 min-h-[60vh]">
-        <ParentRequirementWizard />
+        <RegistrationForm kind="parent" />
       </section>
     </PublicShell>
   );

@@ -20,6 +20,7 @@ export function normalizeIndianMobile(raw: string): string {
 export const indianMobileSchema = z
   .string()
   .trim()
+  .regex(/^[+\d() -]+$/, "Enter a valid 10-digit Indian mobile number")
   .transform(normalizeIndianMobile)
   .refine((v) => /^[6-9]\d{9}$/.test(v), {
     message: "Enter a valid 10-digit Indian mobile number",
@@ -110,8 +111,8 @@ export const tutorRegistrationSchema = z.object({
   fullName: z.string().trim().min(2, "Full name is required").max(80),
   mobile: indianMobileSchema,
   whatsapp: indianMobileSchema,
-  email: z.string().trim().email("Enter a valid email address"),
-  gender: z.enum(["Female", "Male", "Other"]),
+  email: z.string().trim().email("Enter a valid email address").or(z.literal("")).default(""),
+  gender: z.enum(["Female", "Male", "Other", "Prefer not to say"], { errorMap: () => ({ message: "Choose a gender option." }) }),
   dateOfBirth: z.string().trim().max(30).optional().or(z.literal("")),
 
   city: z.string().trim().min(2).max(60).default("Hyderabad"),
@@ -124,11 +125,9 @@ export const tutorRegistrationSchema = z.object({
     .or(z.literal("")),
   reachableLocalities: z.array(z.string().trim()).default([]),
   maxTravelKm: z.coerce.number().int().min(0).max(50).default(5),
-  teachingModes: z
-    .array(teachingModeEnum)
-    .min(1, "Select at least one teaching mode"),
+  teachingModes: z.array(teachingModeEnum).default([]),
 
-  highestQualification: z.string().trim().min(2, "Qualification is required").max(120),
+  highestQualification: z.string().trim().max(120).default(""),
   collegeUniversity: z.string().trim().max(140).optional().or(z.literal("")),
   graduationYear: z.coerce.number().int().min(1970).max(2030).optional().or(z.literal("")),
   certifications: z.array(z.string().trim()).default([]),
@@ -136,17 +135,17 @@ export const tutorRegistrationSchema = z.object({
 
   subjects: z.array(z.string().trim().min(1)).min(1, "Select at least one subject"),
   grades: z.array(z.string().trim().min(1)).min(1, "Select at least one class/grade"),
-  boards: z.array(z.string().trim().min(1)).min(1, "Select at least one board"),
+  boards: z.array(z.string().trim().min(1)).default([]),
   competitiveExams: z.array(z.string().trim()).default([]),
-  languages: z.array(z.string().trim().min(1)).min(1, "Select at least one language"),
+  languages: z.array(z.string().trim().min(1)).default([]),
   specializations: z.string().trim().max(300).optional().or(z.literal("")),
 
-  totalExpYears: z.coerce.number().min(0).max(50).default(0),
+  totalExpYears: z.coerce.number().min(0, "Enter 0 to 50 years.").max(50, "Enter 0 to 50 years.").default(0),
   homeTuitionExpYears: z.coerce.number().min(0).max(50).default(0),
   onlineExpYears: z.coerce.number().min(0).max(50).default(0),
   previousInstitutions: z.string().trim().max(300).optional().or(z.literal("")),
 
-  availableDays: z.array(z.string()).min(1, "Select available days"),
+  availableDays: z.array(z.string()).default([]),
   availableTimeSlots: z.array(z.string()).min(1, "Select available time slots"),
   startAvailability: z.string().trim().max(40).default("Immediate"),
 
@@ -155,12 +154,12 @@ export const tutorRegistrationSchema = z.object({
   feeUnit: feeUnitEnum.default("HOURLY"),
   internalMinFee: z.coerce.number().int().min(0).max(100000).optional().or(z.literal("")),
 
-  shortBio: z.string().trim().min(20, "Write at least 20 characters about your teaching").max(800),
+  shortBio: z.string().trim().max(800).optional(),
   methodology: z.string().trim().max(500).optional().or(z.literal("")),
   preferredStudentType: z.string().trim().max(200).optional().or(z.literal("")),
 
   consentAccepted: z.literal(true, {
-    errorMap: () => ({ message: "Please confirm accuracy and verification consent" }),
+    errorMap: () => ({ message: "Please confirm your details and consent to contact." }),
   }),
   otpCode: registrationCode,
   turnstileToken: z.string().trim().max(2048).optional(),

@@ -57,20 +57,20 @@ flowchart LR
 | `src/app/parent/` | Login UI, server-rendered dashboard, actions and protected photo route |
 | `src/app/admin/` | Login, dashboard, leads and tutors with detail pages, placements, analytics, content and audit logs |
 | `src/app/api/` | Public and staff HTTP endpoints listed in section 8 |
-| `src/components/` | Form wizards, selectors, OTP and Turnstile widgets, navigation, animation, contact, subscriptions and tracking |
+| `src/components/` | Registration form, selectors, OTP and Turnstile widgets, navigation, animation, contact, subscriptions and tracking |
 | `src/components/admin/` | Staff shell, boards, detail editors, analytics, moderation and placement clients |
 | `src/lib/` | Prisma client, auth and page guard, parent predicates, audit, reference generation, validation, constants, public data, matching, analytics and abuse controls |
 | `src/lib/adapters/` | Provider-specific notifications, OTP and private storage |
 | `tests/unit/`, `tests/integration/` | Isolated business rules and HTTP smoke test against a running server |
 
-When changing a form field, trace it through the wizard, [Zod schemas](../src/lib/validation.ts), route mapping, schema, staff detail view and parent-facing selection. Adjust the scorer only if the field should change rank. Update tests and any analytics labels at the same time.
+When changing a form field, trace it through the form, [Zod schemas](../src/lib/validation.ts), route mapping, schema, staff detail view and parent-facing selection. Adjust the scorer only if the field should change rank. Update tests and any analytics labels at the same time.
 
 ## 3. Parent journey
 
 ### Intake and duplicate handling
 
-1. Open [Find a Tutor](../src/app/find-a-tutor/page.tsx). The [wizard](../src/components/ParentRequirementWizard.tsx) collects academic needs, location and mode, schedule, budget, preferences and parent contact details. It can restore a local draft. Check shared devices for leftover drafts during QA.
-2. Select a grade, board and subjects. Mode values are `STUDENT_HOME`, `TUTOR_HOME`, `ONLINE` and `HYBRID`. Keep fee units explicit. The database supports hourly and monthly values.
+1. The [parent form](../src/components/RegistrationForm.tsx) collects contact details, class, board, subjects, mode, area, preferred times and consent. Locality and subject can be prefilled from links.
+2. Select a grade, board and subjects. Online and offline map to ONLINE and STUDENT_HOME. Supported API mode values are `STUDENT_HOME`, `TUTOR_HOME`, `ONLINE` and `HYBRID`. Keep fee units explicit. The database supports hourly and monthly values.
 3. Verify the mobile for `PARENT_LEAD`. The [lead handler](../src/app/api/leads/route.ts) checks rate, payload, human verification and recent browser verification or an inline code. Incoming attribution can include UTM source, medium, campaign, landing page and referrer.
 4. The duplicate lookup uses **mobile + class grade**, creation within 24 hours and status other than `LOST`. A different subject for the same grade can still match. A duplicate returns success with `duplicate: true` and the existing reference. Do not count it as a new lead.
 5. Otherwise the handler upserts the parent by mobile and creates a `NEW` requirement. The [reference helper](../src/lib/reference.ts) produces `TIT-L-YYYY-XXXXXX` and computes the deadline from `BRAND.slaHours` (24 elapsed hours). The handler logs intake and calls the counselor alert adapter. Keep the reference for follow-up.
@@ -107,7 +107,7 @@ The counselor saves a parent-facing quote, optional demo date and photo preferen
 
 ## 4. Tutor journey
 
-1. The [registration wizard](../src/components/TutorRegistrationWizard.tsx) collects identity, contact, locality, reachable areas, travel radius, modes, qualifications, experience, classes, boards, subjects, languages, schedule and fees. Consent and `TUTOR_REG` verification belong to this submission.
+1. The [tutor form](../src/components/RegistrationForm.tsx) collects name, phone, gender preference, subjects, grade groups, area, availability and consent. Teaching mode and experience are optional. No documents are collected at registration. Steps 3–5 describe the separate verification backend.
 2. [Registration](../src/app/api/tutors/route.ts) rejects a duplicate mobile with HTTP 409. A new profile starts at `VERIFICATION_PENDING`. The 201 response supplies a tutor identifier, `TIT-T-YYYY-XXXXXX` reference and resume token. The token authorizes uploads. Keep it private. The server also records a communication and attempts a staff alert.
 3. [Document upload](../src/app/api/tutors/%5Bid%5D/documents/route.ts) accepts multipart data for one document. The tutor ID and token must match. Accepted types are `GOVT_ID`, `QUALIFICATION_CERT`, `PROFILE_PHOTO` and `EXPERIENCE_PROOF`. The 5 MiB limit and MIME/signature checks cover PDF, JPEG, PNG and WebP. Bytes go to private storage and metadata to `VerificationDocument`.
 4. Once both ID and qualification types have been uploaded, a pending profile advances to `APPLIED`. This only establishes receipt. Staff can mark a document `VERIFIED` or `REJECTED` and manage profile status separately. Profile states also include `UNDER_REVIEW`, `APPROVED`, `ACTIVE`, `INACTIVE` and `REJECTED`.

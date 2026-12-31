@@ -12,8 +12,8 @@ Consultancy-led home, tutor-home, and online 1-on-1 tuition platform built with 
   - `/services`, `/about`, `/faq` (`FAQPage` JSON-LD), `/testimonials`, `/contact`, `/legal/*`, `/sitemap.xml`, and `/robots.txt`.
 
 ### Conversion & Verification Flows
-- **Parent Requirement Wizard (`/find-a-tutor`)**: 4-step mobile-first wizard with `localStorage` draft recovery, searchable class/board/locality dropdowns, multi-select subject/day/time-slot chips, inline mobile OTP verification, UTM capture, 24-hour duplicate-lead guard, Lead Reference ID (`TIT-L-...`), and pre-filled WhatsApp CTA.
-- **Tutor Registration & Private Vault (`/become-a-tutor`)**: 2-stage progressive onboarding — Stage 1 saves teaching profile, reachability radius, and internal minimum fee after OTP verification; Stage 2 uploads Government ID, Qualification Certificate, Profile Photo, and Experience Proof into **private, non-public storage** (`./storage/private` in dev) with MIME + magic-byte validation.
+- **Parent enquiry** at /find-a-tutor collects contact details, grade, board, subjects, teaching mode, locality, preferred times and consent in one page.
+- **Tutor application** at /become-a-tutor collects contact and teaching details in one page. Verification takes place separately.
 
 ### Protected Admin CRM & Matching Engine (`/admin`)
 - **Authentication & RBAC (`/admin/login`)**: Signed HTTP-only JWT cookie sessions (`SUPER_ADMIN`, `LEAD_COUNSELOR`, `VERIFICATION_OFFICER`, `CONTENT_EDITOR`) and security `AuditLog` tracking.

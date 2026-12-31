@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { LearningBanner } from "@/components/LearningBanner";
 import { PublicShell } from "@/components/PublicShell";
-import { TutorRegistrationWizard } from "@/components/TutorRegistrationWizard";
+import { RegistrationForm } from "@/components/RegistrationForm";
 import { BRAND } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Become a Tutor — Register & Verify",
+  title: "Become a Tutor — Apply to Teach",
   description: `Apply to teach 1-on-1 home and online tuitions in Hyderabad with ${BRAND.name}. Private document verification and curated student matching.`,
   alternates: { canonical: "/become-a-tutor" },
 };
@@ -23,7 +23,7 @@ export default function BecomeATutorPage() {
       </LearningBanner>
 
       <section className="pt-6 pb-12 sm:pt-9 px-4 sm:px-6 bg-slate-50 min-h-[60vh]">
-        <TutorRegistrationWizard />
+        <RegistrationForm kind="tutor" />
       </section>
     </PublicShell>
   );
